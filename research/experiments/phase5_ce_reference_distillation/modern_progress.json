@@ -1,38 +1,326 @@
 [
   {
-    "name": "qwen_resource_ce8",
-    "role": "continuation",
-    "mode": "ce",
-    "selected_dev_nll": 1.1911690736428284,
-    "final_dev_nll": 1.1911690736428284,
-    "selected_step": 8,
-    "gpu_hours": 0.015203311573843368
-  },
-  {
-    "name": "qwen_resource_kd8",
-    "role": "continuation",
-    "mode": "kd",
-    "selected_dev_nll": 1.2578721951215694,
-    "final_dev_nll": 1.2578721951215694,
-    "selected_step": 8,
-    "gpu_hours": 0.02147389564805457
-  },
-  {
-    "name": "qwen_resource_A8",
-    "role": "continuation",
-    "mode": "reference",
-    "selected_dev_nll": 1.2328363076234474,
-    "final_dev_nll": 1.2328363076234474,
-    "selected_step": 8,
-    "gpu_hours": 0.011963684646956001
-  },
-  {
-    "name": "qwen_resource_teacher8",
+    "name": "qwen_teacher_s42",
     "role": "teacher",
     "mode": "ce",
-    "selected_dev_nll": 0.9639206692517042,
-    "final_dev_nll": 0.9639206692517042,
-    "selected_step": 8,
-    "gpu_hours": 0.007612839535189171
+    "selected_dev_nll": 0.6777786629916712,
+    "final_dev_nll": 0.6779076307207572,
+    "selected_step": 2939,
+    "gpu_hours": 2.890693562940772
+  },
+  {
+    "name": "qwen_s42_S0",
+    "role": "preparation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.6007644080648038,
+    "selected_step": 1468,
+    "gpu_hours": 1.502318868649632
+  },
+  {
+    "name": "qwen_s42_screen_ce0",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.5898305665137185,
+    "final_dev_nll": 0.5898305665137185,
+    "selected_step": 739,
+    "gpu_hours": 0.7683118769852445
+  },
+  {
+    "name": "qwen_s42_screen_ce1",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.5805355946639108,
+    "final_dev_nll": 0.5805355946639108,
+    "selected_step": 739,
+    "gpu_hours": 0.7924602004418718
+  },
+  {
+    "name": "qwen_s42_screen_ce2",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.5853081890162639,
+    "final_dev_nll": 0.5853081890162639,
+    "selected_step": 739,
+    "gpu_hours": 0.899509869385252
+  },
+  {
+    "name": "qwen_s42_screen_ce3",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.6076655453391213,
+    "selected_step": 0,
+    "gpu_hours": 0.7642850315969231
+  },
+  {
+    "name": "qwen_s42_screen_ce4",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.6342429454583864,
+    "selected_step": 0,
+    "gpu_hours": 0.7769791493035801
+  },
+  {
+    "name": "qwen_s42_screen_ce5",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.6855363358791937,
+    "selected_step": 0,
+    "gpu_hours": 0.7971471897644612
+  },
+  {
+    "name": "qwen_s42_full_ce",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.5436547581789907,
+    "final_dev_nll": 0.5436547581789907,
+    "selected_step": 2942,
+    "gpu_hours": 2.9583012327925666
+  },
+  {
+    "name": "qwen_s42_screen_kd_l0.25_t1",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5818825883302591,
+    "final_dev_nll": 0.5818825883302591,
+    "selected_step": 739,
+    "gpu_hours": 0.9319392915789245
+  },
+  {
+    "name": "qwen_s42_screen_kd_l0.25_t2",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5924812915314643,
+    "final_dev_nll": 0.5924812915314643,
+    "selected_step": 739,
+    "gpu_hours": 0.9156227192499985
+  },
+  {
+    "name": "qwen_s42_screen_kd_l1_t1",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5894281546217766,
+    "final_dev_nll": 0.5894281546217766,
+    "selected_step": 739,
+    "gpu_hours": 0.9294598835864518
+  },
+  {
+    "name": "qwen_s42_screen_kd_l1_t2",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5953265982096,
+    "final_dev_nll": 0.5953265982096,
+    "selected_step": 739,
+    "gpu_hours": 0.8999344837424966
+  },
+  {
+    "name": "qwen_s42_screen_kd_l5_t1",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.6170563672962367,
+    "selected_step": 0,
+    "gpu_hours": 0.9216618766960326
+  },
+  {
+    "name": "qwen_s42_screen_kd_l5_t2",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.607243053062843,
+    "selected_step": 0,
+    "gpu_hours": 0.9629107489764122
+  },
+  {
+    "name": "qwen_s42_screen_A_l0.25",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5782246035205759,
+    "final_dev_nll": 0.5782246035205759,
+    "selected_step": 739,
+    "gpu_hours": 0.9252615399167149
+  },
+  {
+    "name": "qwen_s42_screen_A_l1",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5758502554145735,
+    "final_dev_nll": 0.5758502554145735,
+    "selected_step": 739,
+    "gpu_hours": 0.97434046415832
+  },
+  {
+    "name": "qwen_s42_screen_A_l5",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5771166201062442,
+    "final_dev_nll": 0.5771166201062442,
+    "selected_step": 739,
+    "gpu_hours": 0.9875457820997366
+  },
+  {
+    "name": "qwen_s42_screen_wclip_l1",
+    "role": "continuation",
+    "mode": "wclip",
+    "selected_dev_nll": 0.5904157624480664,
+    "final_dev_nll": 0.5904157624480664,
+    "selected_step": 739,
+    "gpu_hours": 0.9644013966797178
+  },
+  {
+    "name": "qwen_s42_screen_wclip_l5",
+    "role": "continuation",
+    "mode": "wclip",
+    "selected_dev_nll": 0.6007644080648038,
+    "final_dev_nll": 0.614212976900907,
+    "selected_step": 0,
+    "gpu_hours": 0.9485820881083297
+  },
+  {
+    "name": "qwen_s42_full_kd",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5440975989965295,
+    "final_dev_nll": 0.5440975989965295,
+    "selected_step": 2942,
+    "gpu_hours": 3.304367727934409
+  },
+  {
+    "name": "qwen_s42_full_reference",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5374214493460718,
+    "final_dev_nll": 0.5374214493460718,
+    "selected_step": 2942,
+    "gpu_hours": 3.434120353708923
+  },
+  {
+    "name": "qwen_s42_full_literature",
+    "role": "continuation",
+    "mode": "wclip",
+    "selected_dev_nll": 0.5524901553392838,
+    "final_dev_nll": 0.5524901553392838,
+    "selected_step": 2942,
+    "gpu_hours": 3.3873280293410386
+  },
+  {
+    "name": "qwen_s123_S0",
+    "role": "preparation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6009254866292529,
+    "final_dev_nll": 0.6009254866292529,
+    "selected_step": 1463,
+    "gpu_hours": 1.478706823606044
+  },
+  {
+    "name": "qwen_s123_full_ce",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.5428223942287639,
+    "final_dev_nll": 0.5428223942287639,
+    "selected_step": 2944,
+    "gpu_hours": 2.937977213899786
+  },
+  {
+    "name": "qwen_s123_full_kd",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5434595812348468,
+    "final_dev_nll": 0.5434595812348468,
+    "selected_step": 2944,
+    "gpu_hours": 3.3636050149997594
+  },
+  {
+    "name": "qwen_s123_full_literature",
+    "role": "continuation",
+    "mode": "wclip",
+    "selected_dev_nll": 0.5518809083436459,
+    "final_dev_nll": 0.5518809083436459,
+    "selected_step": 2944,
+    "gpu_hours": 3.53054893219546
+  },
+  {
+    "name": "qwen_s123_full_reference",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5369656608669167,
+    "final_dev_nll": 0.5369656608669167,
+    "selected_step": 2944,
+    "gpu_hours": 3.526861745813318
+  },
+  {
+    "name": "qwen_s456_S0",
+    "role": "preparation",
+    "mode": "ce",
+    "selected_dev_nll": 0.6003894974296559,
+    "final_dev_nll": 0.6003894974296559,
+    "selected_step": 1471,
+    "gpu_hours": 1.55087712228337
+  },
+  {
+    "name": "qwen_s456_full_ce",
+    "role": "continuation",
+    "mode": "ce",
+    "selected_dev_nll": 0.542246713169077,
+    "final_dev_nll": 0.542246713169077,
+    "selected_step": 2947,
+    "gpu_hours": 3.216907165148813
+  },
+  {
+    "name": "qwen_s456_full_kd",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5428983834044946,
+    "final_dev_nll": 0.5428983834044946,
+    "selected_step": 2947,
+    "gpu_hours": 3.472653991959653
+  },
+  {
+    "name": "qwen_s456_full_literature",
+    "role": "continuation",
+    "mode": "wclip",
+    "selected_dev_nll": 0.5514055864868184,
+    "final_dev_nll": 0.5514055864868184,
+    "selected_step": 2947,
+    "gpu_hours": 3.574647119059745
+  },
+  {
+    "name": "qwen_s456_full_reference",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.5363401309824846,
+    "final_dev_nll": 0.5363401309824846,
+    "selected_step": 2947,
+    "gpu_hours": 3.478227958615947
+  },
+  {
+    "name": "qwen_teacher_s123",
+    "role": "teacher",
+    "mode": "ce",
+    "selected_dev_nll": 0.6793302287867607,
+    "final_dev_nll": 0.6793302287867607,
+    "selected_step": 3378,
+    "gpu_hours": 2.8987983869264524
+  },
+  {
+    "name": "qwen_s42_teacher123_kd",
+    "role": "continuation",
+    "mode": "kd",
+    "selected_dev_nll": 0.5441309111589206,
+    "final_dev_nll": 0.5441309111589206,
+    "selected_step": 2942,
+    "gpu_hours": 3.269932409448342
+  },
+  {
+    "name": "qwen_s42_teacher123_reference",
+    "role": "continuation",
+    "mode": "reference",
+    "selected_dev_nll": 0.537219938025776,
+    "final_dev_nll": 0.537219938025776,
+    "selected_step": 2942,
+    "gpu_hours": 3.48730755643945
   }
 ]

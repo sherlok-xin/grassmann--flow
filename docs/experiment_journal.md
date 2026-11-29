@@ -443,3 +443,7 @@ Verified that the running GPU0/GPU1 jobs are ours: WT2 complete KD and TinyStori
 ## [2026-11-26] Phase 5 modern resource protocol release
 
 Full WT2 tuned KD: dev NLL 4.203910217, gain +0.144104394 over full selected CE; full A continues. Both Qwen weights pass official SHA-256 and all four actual resource smokes pass; all smoke clip fractions are 1.0 with finite gradients. Slowest throughput 66.293474 response targets/s makes 2M exceed the initial 8 GPUh planning gate. Add uniform 1M before adaptation endpoints, preserving full Qwen and three-seed priorities; projected 5.237653 GPUh. Commit protocol before releasing formal teacher training. No legacy process was restarted and no historical evidence changed.
+
+## [2026-11-29] Phase 5 four-GPU completion schedule
+
+Verified primary Qwen three-seed/second-teacher, TinyStories pilot and WT2 seed42 controls/forks/B complete; new test evaluation pending. Charged 123.111659 GPUh plus active elapsed. User requested idle-card utilization: preserve WT2 child11319, replace only CPU supervisor3254, launch committed four-lane completion plan eaefd1527. Six unchanged WT2 confirmations plus three exact-config Qwen current/mean/permutation controls and four smokes; GPU3 only short CE due slow clock. Expected training tail5–7h, evaluations/writing additional. Qwen A has development-only mean gain +0.005998875 over CE, all full arms clip-saturated and teacher weaker than S0; no mechanism claim yet. No unrelated process or historical evidence changed.

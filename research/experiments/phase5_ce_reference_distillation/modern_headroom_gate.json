@@ -1,0 +1,16 @@
+[
+  {
+    "S0": "qwen_s42_S0",
+    "CE": "qwen_s42_full_ce",
+    "pass_gate": true,
+    "improvement": 0.05710964988581313,
+    "relative_improvement": 0.09506164000256949,
+    "selected_step": 2942,
+    "bootstrap_interval": [
+      0.05499672474537588,
+      0.05926485547035045
+    ],
+    "uncertainty": "selected-dev descriptive only, not selection-adjusted",
+    "test_access": false
+  }
+]

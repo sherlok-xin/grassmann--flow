@@ -1,0 +1,9 @@
+{
+  "beta_from": "completed A training trace, no held-out outcomes",
+  "mean_beta": 0.18233036089165885,
+  "fixed_lambda": 2.1386468947990362,
+  "matched_constant_CE_coefficient": 1.9116518044582942,
+  "A_one_use_cost_gpu_hours": 0.9577435372258898,
+  "ce_cost_control_epochs": 26,
+  "kd_cost_control_epochs": 19
+}

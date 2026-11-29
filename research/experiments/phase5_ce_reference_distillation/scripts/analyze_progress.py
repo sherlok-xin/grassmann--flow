@@ -84,7 +84,7 @@ def main():
               'In the completed WT2 short screen, candidate A is weaker than the selected ordinary KD configuration. '
               'The two completed WT2 CE trajectories also select S0. Therefore neither candidate superiority nor '
               'a continuously improving held-out CE reference is supported by these observations. '
-              'TinyStories short CE improves over S0; its full-training direction remains to be established.', '',
+              'Use the completed full-run rows below for the current training direction; short screens do not replace them.', '',
               '| Full run | Status | Observed / total updates | Selected dev endpoint |',
               '|---|---|---:|---:|']
     for row in full_rows:

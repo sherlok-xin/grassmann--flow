@@ -14,7 +14,7 @@
   ],
   "actual_full_state_replay_passed": true,
   "fork_endpoint_smoke": "PASS isolated idle retry: six H=1/8 CE/KD/A rows; not formal mechanism evidence",
-  "modern_real_model_smoke": "pending final teacher weight download and official checksum verification",
+  "modern_real_model_smoke": "PASS: four completed Qwen resource smokes; later formal primary training completed; priority control smokes separately pending",
   "protected_files_checked": 150,
   "protected_file_mismatches": [],
   "generation_metric_install_check": "rouge-score 0.1.2 Porter-stemmed ROUGE-L synthetic pair F1=0.8",
@@ -31,5 +31,11 @@
     "finite_gradients_all": true,
     "all_smokes_clip_saturated": true,
     "does_not_establish_task_headroom": true
+  },
+  "parallel_manifest_check_20261129": {
+    "unique_jobs": 13,
+    "GPU_lanes": 4,
+    "duplicate_job_and_GPU_rejection_passed": true,
+    "existing_training_preserved": true
   }
 }

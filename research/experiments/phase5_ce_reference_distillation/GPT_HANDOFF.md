@@ -1,6 +1,14 @@
 # Phase 5 continuation handoff
 
-## Current checkpoint — 2026-11-26
+## Current checkpoint — 2026-11-29
+
+The modern three-student-seed and second-teacher program, TinyStories full pilot, WT2 seed42 full controls/forks/B all completed. Read current REPORT.md, modern_dev_multiseed.csv and COMPLETION_STATUS_20261129.md. A is weaker than tuned KD on WT2 and fails on TinyStories; on Qwen it improves development NLL over CE by about 0.006 in 3/3 preparations, but all full student arms are clip-saturated and the adapted teacher is weaker than S0. No test metric or mechanism success is established.
+
+The user's request to use idle GPUs authorized replacing CPU-only sequential supervisor3254 while preserving its live child11319. The new parallel_completion.py supervisor is recorded in outputs/phase5/queue_processes.json; never duplicate it. Its committed plan eaefd1527bb1939bb1631dbf4494f0ac5ffd1534 covers the unchanged six WT2 confirmations and three exact-configuration Qwen current/mean/permutation controls with four prior smokes. These modern controls are post-primary-development exploratory extensions already requested in the full prompt. GPU3 receives only short WT2 CE because of its slow clock. The 230 GPUh cap and hourly monitoring remain in force; recorded completed/failed cost is 123.111659 GPUh plus active elapsed time. Estimated training tail 5–7 hours, evaluations and writing extra.
+
+Check parallel_completion_status.json and each completed summary before any action. Failure halts its lane without retry or parameter change. After the fixed controls, lock development-selected checkpoint hashes, evaluate test NLL/ROUGE-L, analyze mechanisms/costs, and reconstruct manuscript_v3 from the actual evidence. Do not treat this progress handoff as research completion. Historical details below are timestamped context, not current counts.
+
+## Historical checkpoint — 2026-11-26
 
 The idle queues resumed automatically on 197. WT2 (GPU 0) and TinyStories (GPU 1) have completed all 23 and 12 short screens, respectively. TinyStories also passed its three disposable CE/KD/A smokes, and the isolated WT2 exact-state fork retry passed. Two ten-epoch WT2 CE trajectories are complete; both selected S0. Full KD now completes at dev NLL 4.2039102170190175, gain +0.14410439435817324 over full selected CE, clip fraction 0.06428571428571428 and no nonfinite. Full A/baseline pilots and TinyStories full training remain in progress. Read `SCREENING_AND_PILOT_STATUS.md`, `screen_summary.csv` and `full_pilot_status.csv` for timestamped distinctions between screens, final endpoints and incomplete runs. Never restart an active run.
 

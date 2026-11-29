@@ -1,5 +1,11 @@
 # Grassmann / Transformer / Distillation Research Handoff
 
+## 2026-11-29 Phase 5 parallel completion
+
+Read the Phase5 REPORT.md and COMPLETION_STATUS_20261129.md first. The primary Qwen three-seed/second-teacher training, TinyStories pilot, WT2 seed42 controls/forks/B are complete. Only development endpoints are available. Qwen A has about +0.006 NLL gain over CE in 3/3 seeds, while legacy A fails; all Qwen full student arms retain CLIP_SATURATION_WARNING and the adapted teacher is weaker than S0. Mechanism and task-metric claims remain unestablished.
+
+The user requested full idle-card utilization. A committed four-lane dispatcher now preserves the active WT2 child and parallelizes the six unchanged WT2 confirmations plus three originally requested modern priority controls and their smokes. Inspect outputs/phase5/parallel_completion_status.json and queue_processes.json before any restart. Protocol commit eaefd1527bb1939bb1631dbf4494f0ac5ffd1534; approximately 123.11 GPUh recorded out of230, active time additional. Expected remaining training 5–7 hours; evaluation/analysis/manuscript work is separate. Historical manuscripts and frozen evidence remain untouched.
+
 ## 2026-11-26 Phase 5 queues are training
 
 The user confirmed continuation after seeing GPU activity. Read the current

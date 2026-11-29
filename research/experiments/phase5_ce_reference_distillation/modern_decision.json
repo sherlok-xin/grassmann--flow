@@ -1,0 +1,9 @@
+{
+  "first_batch_complete": true,
+  "confirm_A": true,
+  "A_gain_over_strongest": 0.006233308832918838,
+  "test_access": false,
+  "independent_pretraining_seeds": false,
+  "remaining_gpu_hours": 106.88834098079423,
+  "queue_complete": true
+}

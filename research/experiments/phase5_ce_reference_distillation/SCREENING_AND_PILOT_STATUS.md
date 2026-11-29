@@ -1,6 +1,6 @@
 # Development screening and pilot status
 
-Snapshot: 2026-11-26T12:09:57+08:00.
+Snapshot: 2026-11-29T14:22:30+08:00.
 
 These are seed-42 development results. They are not test endpoints or independent-seed confirmations.
 The frozen promotion rule chooses the lowest trained screen dev NLL; subsequent checkpoint selection includes S0.
@@ -19,15 +19,21 @@ The frozen promotion rule chooses the lowest trained screen dev NLL; subsequent 
 
 All method comparisons remain exploratory. A saturated arm retains `CLIP_SATURATION_WARNING`; finite clipping does not establish numerical failure or explain an outcome causally.
 
-In the completed WT2 short screen, candidate A is weaker than the selected ordinary KD configuration. The two completed WT2 CE trajectories also select S0. Therefore neither candidate superiority nor a continuously improving held-out CE reference is supported by these observations. TinyStories short CE improves over S0; its full-training direction remains to be established.
+In the completed WT2 short screen, candidate A is weaker than the selected ordinary KD configuration. The two completed WT2 CE trajectories also select S0. Therefore neither candidate superiority nor a continuously improving held-out CE reference is supported by these observations. Use the completed full-run rows below for the current training direction; short screens do not replace them.
 
 | Full run | Status | Observed / total updates | Selected dev endpoint |
 |---|---|---:|---:|
-| ts_s42_full_ce | IN_PROGRESS_OR_INCOMPLETE | 6100 / 81890 | pending |
+| ts_s42_full_ce | COMPLETE | 81890 / 81890 | 1.337455 |
+| ts_s42_full_kd | COMPLETE | 81890 / 81890 | 1.345017 |
+| ts_s42_full_reference | COMPLETE | 81890 / 81890 | 1.384469 |
+| wt2_s42_full_atkd | COMPLETE | 2940 / 2940 | 4.222731 |
 | wt2_s42_full_ce | COMPLETE | 2940 / 2940 | 4.348015 |
 | wt2_s42_full_kd | COMPLETE | 2940 / 2940 | 4.203910 |
-| wt2_s42_full_reference | IN_PROGRESS_OR_INCOMPLETE | 250 / 2940 | pending |
+| wt2_s42_full_ls | COMPLETE | 2940 / 2940 | 4.348015 |
+| wt2_s42_full_reference | COMPLETE | 2940 / 2940 | 4.239477 |
 | wt2_s42_full_reference_ce | COMPLETE | 2940 / 2940 | 4.348015 |
+| wt2_s42_full_todi | COMPLETE | 2940 / 2940 | 4.229348 |
+| wt2_s42_full_wclip | COMPLETE | 2940 / 2940 | 4.204406 |
 
 The isolated retry of the full-state replay smoke completed; it checks optimizer/RNG replay and finite H=1/8 branches only. It is not a formal mechanism result. Priority ablations, full forks, online search and seed confirmations must be reported from their own completed artifacts.
 

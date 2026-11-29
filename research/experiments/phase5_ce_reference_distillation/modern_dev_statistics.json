@@ -1,0 +1,24 @@
+{
+  "snapshot": "2026-11-29T14:20:30+08:00",
+  "statistics": {
+    "A_gain_vs_CE": {
+      "mean": 0.005998874793786173,
+      "sample_SD": 0.0002045500314352517,
+      "positive_seeds": 3
+    },
+    "A_gain_vs_KD": {
+      "mean": 0.006576107480132635,
+      "sample_SD": 9.241742356312688e-05,
+      "positive_seeds": 3
+    },
+    "KD_gain_vs_CE": {
+      "mean": -0.0005772326863464627,
+      "sample_SD": 0.00011661184238398655,
+      "positive_seeds": 0
+    }
+  },
+  "scope": "dev only; seed42 exploratory and seeds123/456 held-out preparation seeds; no test scores",
+  "claim": "A improves development NLL across the three preparations; independent-reference mechanism untested",
+  "clipping": "CLIP_SATURATION_WARNING in all full student arms",
+  "teacher_quality": "adapted teacher dev NLL is worse than S0 in this setup"
+}

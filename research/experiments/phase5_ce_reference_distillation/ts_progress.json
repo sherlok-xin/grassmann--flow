@@ -154,5 +154,44 @@
     "selected_step": 0,
     "gpu_hours": 0.1428273937053099,
     "clip_fraction": 0.7045177045177046
+  },
+  {
+    "name": "ts_s42_full_ce",
+    "mode": "ce",
+    "lr": 0.0001,
+    "lam": 0,
+    "temperature": 1.0,
+    "epochs": 10,
+    "selected_dev_nll": 1.3374552552422028,
+    "final_dev_nll": 1.3374552552422028,
+    "selected_step": 81890,
+    "gpu_hours": 10.999518004318233,
+    "clip_fraction": 0.0
+  },
+  {
+    "name": "ts_s42_full_kd",
+    "mode": "kd",
+    "lr": 0.0001,
+    "lam": 0.25,
+    "temperature": 1,
+    "epochs": 10,
+    "selected_dev_nll": 1.345016856776824,
+    "final_dev_nll": 1.345016856776824,
+    "selected_step": 81890,
+    "gpu_hours": 12.021325243611484,
+    "clip_fraction": 0.0
+  },
+  {
+    "name": "ts_s42_full_reference",
+    "mode": "reference",
+    "lr": 0.0001,
+    "lam": 5,
+    "temperature": 1.0,
+    "epochs": 10,
+    "selected_dev_nll": 1.3844685716969394,
+    "final_dev_nll": 1.4021158479751805,
+    "selected_step": 0,
+    "gpu_hours": 13.105720437819448,
+    "clip_fraction": 0.5539748443033338
   }
 ]
