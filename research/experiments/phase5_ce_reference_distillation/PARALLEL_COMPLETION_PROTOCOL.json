@@ -1,0 +1,550 @@
+{
+  "date": "2026-11-29",
+  "authorization": "Phase5 full prompt plus user request to use idle GPUs",
+  "test_access": false,
+  "selection_basis": "existing development-only frozen configurations; no new sweep",
+  "adopt_allowed": [
+    "wt2_s123_full_ce"
+  ],
+  "training_hyperparameters_changed": false,
+  "old_supervisor_pid": 3254,
+  "old_supervisor_script": "legacy_confirmations.py",
+  "lanes": [
+    {
+      "gpu": 0,
+      "jobs": [
+        {
+          "name": "wt2_s123_full_ce",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "123",
+            "--name",
+            "wt2_s123_full_ce",
+            "--mode",
+            "ce",
+            "--lr",
+            "1e-06",
+            "--lam",
+            "0",
+            "--temperature",
+            "1.0",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 123,
+            "mode": "ce",
+            "lr": 1e-06,
+            "lam": 0,
+            "temperature": 1.0,
+            "epochs": 10
+          }
+        },
+        {
+          "name": "wt2_s456_full_wclip",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "456",
+            "--name",
+            "wt2_s456_full_wclip",
+            "--mode",
+            "wclip",
+            "--lr",
+            "0.0001",
+            "--lam",
+            "5",
+            "--temperature",
+            "1.0",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 456,
+            "mode": "wclip",
+            "lr": 0.0001,
+            "lam": 5,
+            "temperature": 1.0,
+            "epochs": 10
+          }
+        },
+        {
+          "name": "qwen_control_smoke_permuted",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_control_smoke_permuted",
+            "--mode",
+            "permuted",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "0.5",
+            "--teacher-run",
+            "qwen_teacher_s42",
+            "--reference-run",
+            "qwen_control_smoke_ce",
+            "--smoke-steps",
+            "8"
+          ],
+          "requires": [
+            "qwen_control_smoke_ce"
+          ],
+          "expected": {
+            "seed": 42,
+            "mode": "permuted",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": 8
+          }
+        },
+        {
+          "name": "qwen_s42_ablation_permuted",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_s42_ablation_permuted",
+            "--mode",
+            "permuted",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "8",
+            "--teacher-run",
+            "qwen_teacher_s42",
+            "--reference-run",
+            "qwen_s42_full_ce"
+          ],
+          "requires": [
+            "qwen_control_smoke_permuted"
+          ],
+          "expected": {
+            "seed": 42,
+            "mode": "permuted",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": null
+          }
+        }
+      ]
+    },
+    {
+      "gpu": 1,
+      "jobs": [
+        {
+          "name": "wt2_s123_full_kd",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "123",
+            "--name",
+            "wt2_s123_full_kd",
+            "--mode",
+            "kd",
+            "--lr",
+            "0.0001",
+            "--lam",
+            "5",
+            "--temperature",
+            "2",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 123,
+            "mode": "kd",
+            "lr": 0.0001,
+            "lam": 5,
+            "temperature": 2,
+            "epochs": 10
+          }
+        },
+        {
+          "name": "wt2_s456_full_kd",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "456",
+            "--name",
+            "wt2_s456_full_kd",
+            "--mode",
+            "kd",
+            "--lr",
+            "0.0001",
+            "--lam",
+            "5",
+            "--temperature",
+            "2",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 456,
+            "mode": "kd",
+            "lr": 0.0001,
+            "lam": 5,
+            "temperature": 2,
+            "epochs": 10
+          }
+        },
+        {
+          "name": "qwen_control_smoke_current",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_control_smoke_current",
+            "--mode",
+            "current",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "0.5",
+            "--teacher-run",
+            "qwen_teacher_s42",
+            "--smoke-steps",
+            "8"
+          ],
+          "requires": [],
+          "expected": {
+            "seed": 42,
+            "mode": "current",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": 8
+          }
+        },
+        {
+          "name": "qwen_s42_ablation_current",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_s42_ablation_current",
+            "--mode",
+            "current",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "8",
+            "--teacher-run",
+            "qwen_teacher_s42"
+          ],
+          "requires": [
+            "qwen_control_smoke_current"
+          ],
+          "expected": {
+            "seed": 42,
+            "mode": "current",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": null
+          }
+        }
+      ]
+    },
+    {
+      "gpu": 2,
+      "jobs": [
+        {
+          "name": "wt2_s123_full_wclip",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "123",
+            "--name",
+            "wt2_s123_full_wclip",
+            "--mode",
+            "wclip",
+            "--lr",
+            "0.0001",
+            "--lam",
+            "5",
+            "--temperature",
+            "1.0",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 123,
+            "mode": "wclip",
+            "lr": 0.0001,
+            "lam": 5,
+            "temperature": 1.0,
+            "epochs": 10
+          }
+        },
+        {
+          "name": "qwen_control_smoke_ce",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_control_smoke_ce",
+            "--mode",
+            "ce",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "0.5",
+            "--cache-gold",
+            "--smoke-steps",
+            "8"
+          ],
+          "requires": [],
+          "expected": {
+            "seed": 42,
+            "mode": "ce",
+            "lr": 5e-06,
+            "lam": 0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": 8
+          }
+        },
+        {
+          "name": "qwen_control_smoke_mean",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_control_smoke_mean",
+            "--mode",
+            "mean",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "0.5",
+            "--teacher-run",
+            "qwen_teacher_s42",
+            "--reference-run",
+            "qwen_control_smoke_ce",
+            "--smoke-steps",
+            "8"
+          ],
+          "requires": [
+            "qwen_control_smoke_ce"
+          ],
+          "expected": {
+            "seed": 42,
+            "mode": "mean",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": 8
+          }
+        },
+        {
+          "name": "qwen_s42_ablation_mean",
+          "family": "modern_runs",
+          "script": "train_modern.py",
+          "args": [
+            "--role",
+            "continuation",
+            "--seed",
+            "42",
+            "--name",
+            "qwen_s42_ablation_mean",
+            "--mode",
+            "mean",
+            "--lr",
+            "5e-06",
+            "--lam",
+            "1.0",
+            "--temperature",
+            "1",
+            "--targets",
+            "1000000",
+            "--s0-run",
+            "qwen_s42_S0",
+            "--max-hours",
+            "8",
+            "--teacher-run",
+            "qwen_teacher_s42",
+            "--reference-run",
+            "qwen_s42_full_ce"
+          ],
+          "requires": [
+            "qwen_control_smoke_mean"
+          ],
+          "expected": {
+            "seed": 42,
+            "mode": "mean",
+            "lr": 5e-06,
+            "lam": 1.0,
+            "temperature": 1.0,
+            "targets": 1000000,
+            "s0_run": "qwen_s42_S0",
+            "smoke_steps": null
+          }
+        }
+      ]
+    },
+    {
+      "gpu": 3,
+      "jobs": [
+        {
+          "name": "wt2_s456_full_ce",
+          "family": "runs",
+          "script": "train_legacy.py",
+          "args": [
+            "--domain",
+            "wt2",
+            "--seed",
+            "456",
+            "--name",
+            "wt2_s456_full_ce",
+            "--mode",
+            "ce",
+            "--lr",
+            "1e-06",
+            "--lam",
+            "0",
+            "--temperature",
+            "1.0",
+            "--epochs",
+            "10",
+            "--max-hours",
+            "2"
+          ],
+          "expected": {
+            "seed": 456,
+            "mode": "ce",
+            "lr": 1e-06,
+            "lam": 0,
+            "temperature": 1.0,
+            "epochs": 10
+          }
+        }
+      ]
+    }
+  ],
+  "runner_sha256": {
+    "train_legacy.py": "c9a4bb5fb475bb76f7495cdc433cfdf211e01bb2edcfb09740e38a44d45be160",
+    "train_modern.py": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+    "core.py": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364"
+  },
+  "additional_modern_controls": "previously requested priority current-reference / batch-mean-beta / non-target-identity controls at the selected Qwen A configuration",
+  "modern_controls_scale": "seed42 only; exploratory mechanism controls, not an independent three-seed mechanism confirmation",
+  "gpu3": "only short WT2 CE assigned; prior low-clock observation retained; no device clock change",
+  "no_new_method_or_hyperparameter_search": true,
+  "whole_program_gpu_hour_cap": 230,
+  "smoke_reservation_gpu_hours": 2,
+  "modern_controls_reservation_gpu_hours": 24,
+  "WT2_original_reservation_gpu_hours": 12
+}
