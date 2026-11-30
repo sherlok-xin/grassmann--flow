@@ -1,0 +1,19 @@
+{
+  "phase": "5B lightweight current-student target correction",
+  "baseline_commit": "cdb90fbf266af296e505b3d1ec47f625f5d79f9b",
+  "budget_gpu_hours": 40,
+  "allocatable_ceiling": 39.8,
+  "evaluation_reserve_gpu_hours": 12,
+  "accounting": "All new GPU work, failed runs, probes, screens, and final evaluations charged at wall time per GPU; atomic reservations; per-process deadline. No paid resources.",
+  "data": "Reuse hashed Phase 5 modern_data.json and model revisions; no split changes",
+  "settings": {"targets": 1000000, "lr": 0.000005, "temperature": 1, "batch": 8, "micro": 1, "optimizer": "AdamW", "betas": [0.9,0.999], "epsilon": 1e-8, "weight_decay": 0.01, "warmup_fraction": 0.05, "scheduler": "cosine", "precision": "FP32 trainable student BF16 autocast", "clip": 1, "seq_len": 512, "selection": "minimum dev NLL among S0, first update reaching 500k targets, final; strict improvement, earliest tie"},
+  "current": {"lambda":1,"reference":"same student training forward detached gold probability; full q stop-gradient","seeds":[42,123,456],"reuse_seed42":"Only if exact hashes of valid logits, losses, beta, full gradients, updated parameters and RNG match old extra-eval current for 8 real AdamW updates, and model dropout configurations agree. Otherwise rerun 42 before optional expansion."},
+  "screens": {"methods":["atkd","todi"],"lambda":[0.25,1],"temperature":1,"seed":42,"targets":250000,"selection":"Select ONE configuration across four by final 250k-target dev NLL; exact ties: smaller lambda then alphabetic method. S0 allowed in full-run checkpoint selection. No test used.","implementation":"Frozen Phase 5 ATKD/ToDi loss, optimizer-global teacher-uncertainty median split 0.2/0.8 for ATKD; detached sigmoid beta=1 divergence for ToDi; same CE coefficient 1. No further search."},
+  "literature_confirmation":{"seeds":[42,123,456],"targets_each":1000000},
+  "weighted_ce":{"seed":42,"lambda":1,"formula":"(1+lambda*detached_beta)*CE; no residual KL; teacher still required","targets":1000000},
+  "logging":"Every-step full CPU parameter snapshot and update norm unchanged for all new runs; instrument wall overhead without RNG operations. No sampling change.",
+  "priority":["equivalence and same-GPU throughput/cost plus dev-only evaluation throughput", "four modern screens and current 123/456 and weighted CE 42", "one dev-selected literature configuration full three seeds", "lock all selections and evaluate primary endpoints", "optional teacher adaptation only if core plus evaluation fully funded"],
+  "evaluation":{"runs":"CE, tuned KD, independent-reference A, current, selected modern literature each three seeds; weighted CE seed42 (16 endpoints)","nll":"All 3322 frozen test documents, response tokens; checkpoint hashes locked before test access","generation":"First 512 frozen test documents; greedy, max_new_tokens=128, im_end/endoftext stop, rouge-score 0.1.2 Porter-stemmed ROUGE-L F1. Synthetic-reference overlap, not factual correctness.","bootstrap":"2000 paired document resamples seed20261125, 95% percentile; per-seed descriptive interval distinct from sample SD across 3 training seeds"},
+  "optional_teacher":{"enabled_only_if_funded":true,"max_targets":1000000,"lr":0.00005,"source":"restore exact best qwen_teacher_s42 adapter; continuation TRAIN only","gate":"strict dev improvement, then only KD/current seed42 if remaining budget pays pair and evaluation","interpretation":"not a pure likelihood intervention"},
+  "stopping":"No additional grid, lambda, clipping, Phase 6, manuscript edits, or submission. If resources cannot cover the fixed core, mark incomplete rather than silently shrink budgets or violate cap. Preserve failed artifacts."
+}
