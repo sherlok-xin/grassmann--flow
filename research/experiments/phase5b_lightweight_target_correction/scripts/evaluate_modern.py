@@ -17,6 +17,10 @@ OLD_PHASE=ROOT/'research/experiments/phase5_ce_reference_distillation'
 def main():
     p=argparse.ArgumentParser();p.add_argument('--gpu',type=int,required=True);p.add_argument('--run',required=True)
     p.add_argument('--checkpoint',choices=['best.pt','s0.pt'],default='best.pt');p.add_argument('--probe',action='store_true');p.add_argument('--max-hours',type=float,default=.75);a=p.parse_args()
+    if a.probe:
+        done=ROOT/'outputs/phase5b/dev_eval_probe'/(a.run+'_'+a.checkpoint.replace('.pt',''))/'summary.json'
+        if done.exists():
+            print('Existing completed dev-only probe reused; no GPU allocated',flush=True);return
     from resources import wait_idle
     from prepare_modern import sha
     lock=json.loads((PHASE/'modern_test_lock.json').read_text()) if not a.probe else {'checkpoints':{}}

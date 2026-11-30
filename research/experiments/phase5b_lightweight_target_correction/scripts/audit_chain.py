@@ -25,5 +25,6 @@ report=dict(exact_equivalent=len(a)==len(b)==8 and all(checks.values()),checks=c
 (PHASE/'equivalence_audit.json').write_text(json.dumps(report,indent=2)+'\n')
 # Cost logging excludes audit hashing, same device and paired data for all modes.
 for name,mode,extra in [('cost_ce16','ce',['--cache-gold']),('cost_A16','reference',['--reference-run','cost_ce16']),('cost_current16','current',[]),('cost_old_current16','current',['--legacy-current']),('smoke_atkd16','atkd',[]),('smoke_todi16','todi',[]),('smoke_weighted_ce16','weighted_ce',[])]:run(name,mode,extra)
-with (LOGS/'dev_evaluation_probe.log').open('w') as f:subprocess.run([sys.executable,'-u',str(HERE/'evaluate_modern.py'),'--gpu','0','--run','qwen_s42_full_ce','--probe','--max-hours','.35'],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
+if not (OUT/'dev_eval_probe/qwen_s42_full_ce_best/summary.json').exists():
+    with (LOGS/'dev_evaluation_probe.log').open('w') as f:subprocess.run([sys.executable,'-u',str(HERE/'evaluate_modern.py'),'--gpu','0','--run','qwen_s42_full_ce','--probe','--max-hours','.35'],cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
 (PHASE/'smoke_chain_complete.json').write_text(json.dumps({'complete':True,'equivalence':report,'test_access':False},indent=2)+'\n')

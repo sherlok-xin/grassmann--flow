@@ -28,12 +28,15 @@ def main():
     p.add_argument('--eval-targets',type=int,default=500000);p.add_argument('--smoke-steps',type=int)
     p.add_argument('--max-hours',type=float,default=16.);p.add_argument('--student-lora',action='store_true')
     p.add_argument('--save-states',action='store_true')
+    p.add_argument('--snapshot-device',choices=['cpu','cuda'],default='cpu')
+    p.add_argument('--deterministic-audit',action='store_true')
     p.add_argument('--legacy-current',action='store_true')
     p.add_argument('--audit-equivalence',action='store_true')
     a=p.parse_args()
     used=int(subprocess.check_output(['nvidia-smi',f'--id={a.gpu}','--query-gpu=memory.used','--format=csv,noheader,nounits'],text=True).strip())
     if used>256:raise RuntimeError('GPU is occupied')
     os.environ['CUDA_VISIBLE_DEVICES']=str(a.gpu)
+    if a.deterministic_audit:os.environ['CUBLAS_WORKSPACE_CONFIG']=':4096:8'
     os.environ['HF_HUB_OFFLINE']='1';os.environ['TRANSFORMERS_OFFLINE']='1';os.environ['TOKENIZERS_PARALLELISM']='false'
     import random
     import numpy as np
@@ -46,6 +49,12 @@ def main():
     from budget import Budget
     from prepare_modern import sha
     torch.set_num_threads(4)
+    if a.deterministic_audit:
+        torch.use_deterministic_algorithms(True)
+        torch.backends.cuda.enable_cudnn_sdp(False)
+        torch.backends.cuda.enable_flash_sdp(False)
+        torch.backends.cuda.enable_mem_efficient_sdp(False)
+        torch.backends.cuda.enable_math_sdp(True)
     if a.micro<1 or a.batch%a.micro:raise ValueError('micro must divide batch')
     if a.cache_gold and (a.mode!='ce' or a.role!='continuation'):raise ValueError('cache only the independent CE continuation')
     if a.role!='continuation' and a.mode!='ce':raise ValueError('preparation/teacher must use CE only')
@@ -224,9 +233,11 @@ def main():
                     else:
                         hard=values>=values.median();weights=torch.where(hard,.8*len(values)/hard.sum().clamp_min(1),.2*len(values)/(~hard).sum().clamp_min(1))
                 model.train();opt.zero_grad(set_to_none=True)
-                # CPU copies avoid adding a full extra FP32 model to GPU memory.
+                # Read-only logging snapshots; CUDA storage avoids CPU round trips. Frequency unchanged.
+                torch.cuda.synchronize()
                 copy_start=time.monotonic()
-                before=[v.detach().cpu().clone() for v in params]
+                before=[v.detach().to(a.snapshot_device).clone() for v in params]
+                torch.cuda.synchronize()
                 copy_seconds=time.monotonic()-copy_start
                 audit=hashlib.sha256() if a.audit_equivalence else None
                 def hash_tensor(v):
@@ -273,7 +284,7 @@ def main():
                 duration=time.monotonic()-step_start;update_seconds.append(duration)
                 row=dict(step=step+1,targets=trained,step_targets=ntarget,lr=lr,lam=a.lam,temperature=a.temperature,
                     preclip_norm=norm,clipped=norm>1,update_norm=update,nonfinite=0,
-                    cpu_snapshot_seconds=copy_seconds,update_norm_seconds=copy_back_seconds,
+                    parameter_snapshot_seconds=copy_seconds,update_norm_seconds=copy_back_seconds,
                     audit_sha256=audit.hexdigest() if audit is not None else None,
                     elapsed_seconds=time.monotonic()-start,update_seconds=duration,**{k:v/ntarget for k,v in sums.items()})
                 log.write(json.dumps(row)+'\n')

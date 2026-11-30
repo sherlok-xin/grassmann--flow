@@ -20,7 +20,7 @@ class Budget:
         def reserve(d):
             if self.name in d['runs']:raise ValueError('duplicate Phase 5B identifier')
             used=sum(x.get('gpu_hours',x['reservation']) for x in d['runs'].values())
-            # All training/smokes leave 12 GPUh for final evaluation. Never borrow it.
+            # All training/smokes leave the measured 5 GPUh for final evaluation. Never borrow it.
             reserve=0 if self.name.startswith('eval_') else d['evaluation_reserve']
             if used+self.maximum+reserve>39.8:raise RuntimeError('Phase 5B budget/reserve exhausted')
             d['runs'][self.name]=dict(status='RUNNING',reservation=self.maximum,gpu=self.gpu,pid=os.getpid(),started_unix=time.time())

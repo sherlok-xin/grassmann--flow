@@ -46,7 +46,7 @@ def main():
             lo,hi=np.quantile(boot,[.025,.975]);boots.append(dict(seed=seed,comparator=other,metric='rougeL_current_minus_comparator',documents=len(delta),effect=float(delta.mean()),low=float(lo),high=float(hi),uncertainty='paired documents conditional on fixed trained checkpoints; not training-seed uncertainty'))
     csvwrite('paired_current_comparisons.csv',pair);csvwrite('paired_document_bootstrap.csv',boots)
     resource=read(PHASE/'resource_gate.json');costs=resource['costs'];csvwrite('cost_same_gpu.csv',costs)
-    costmap={r['name']:r for r in costs};paired_cost=costmap['cost_ce16']['step_seconds']+costmap['cost_A16']['step_seconds'];current_cost=costmap['cost_current16']['step_seconds']
+    costmap={r['name']:r for r in costs};paired_cost=costmap['cost_gpu_ce16']['step_seconds']+costmap['cost_gpu_A16']['step_seconds'];current_cost=costmap['cost_gpu_current16']['step_seconds']
     allocation=[dict(name=k,status=v['status'],gpu=v['gpu'],gpu_hours=v.get('gpu_hours'),reserved_gpu_hours=v['reservation']) for k,v in ledger['runs'].items()];csvwrite('budget_accounting.csv',allocation)
     spent=sum(r['gpu_hours'] for r in allocation if r['gpu_hours'] is not None)
     assert all(r['status']=='COMPLETE' for r in allocation), 'Failed/live allocation must be audited before final claims'
@@ -76,7 +76,7 @@ Current minus selected literature test-NLL benefit (NLL_literature−NLL_current
 
 ## Costs and optimization
 
-The same-GPU 16-update benchmark, identical every-step logging, measures steady current {current_cost:.4f} s/update versus A+independent CE {paired_cost:.4f} s/update (current ratio {current_cost/paired_cost:.4f}). This is a short steady-state microbenchmark, not a matched full-run wall-time claim. Both A stages are charged once; amortized reference reuse is a different costing scenario. CPU parameter snapshot and update-norm seconds are explicitly exported. New run wall-time includes loading, validation and checkpoints. There is no extra current reference forward.
+The same-GPU 16-update benchmark, identical every-step logging, measures steady current {current_cost:.4f} s/update versus A+independent CE {paired_cost:.4f} s/update (current ratio {current_cost/paired_cost:.4f}). This is a short steady-state microbenchmark, not a matched full-run wall-time claim. Both A stages are charged once; amortized reference reuse is a different costing scenario. Parameter snapshot and update-norm seconds are explicitly exported. All new formal runs use CUDA snapshots after exact deterministic logging-equivalence validation; every-step frequency is unchanged. Historical baselines used CPU snapshots. New run wall-time includes loading, validation and checkpoints. There is no extra current reference forward.
 
 CLIP_SATURATION_WARNING remains attached to saturated arms. Finite gradients do not eliminate optimization confounding. Parameter gradient norms and actual AdamW update norms are recorded. Weighted CE still requires teacher inference. The adapted teacher has worse dev likelihood than the student; size, adaptation history and quality are not causally isolated. No optional teacher extension was run; scarce budget prioritized complete paired core and final evaluation.
 

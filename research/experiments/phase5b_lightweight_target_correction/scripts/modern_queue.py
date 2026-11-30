@@ -36,7 +36,7 @@ def batch(jobs,evaluation=False):
                 # Existing live jobs may not have entered their ledger yet; count local reservations too.
                 ledger=json.loads((OUT/'accounting.json').read_text())
                 not_entered=sum(x[2]['_reservation'] for x in active.values() if x[2]['_ledger_name'] not in ledger['runs'])
-                reserve=0 if evaluation else 12.
+                reserve=0 if evaluation else 5.
                 if budget_remaining()-not_entered<reservation+reserve:
                     if not active:raise RuntimeError('Fixed core cannot fit remaining budget and evaluation reserve; stop without reducing protocol')
                     break
@@ -46,7 +46,7 @@ def batch(jobs,evaluation=False):
                     cmd=[sys.executable,'-u',str(HERE/'evaluate_modern.py'),'--gpu',str(gpu),'--run',name,'--max-hours',str(reservation)]
                 else:
                     j['_ledger_name']=name
-                    cmd=[sys.executable,'-u',str(HERE/'train_modern.py'),'--gpu',str(gpu),'--name',name,'--role','continuation','--mode',j['mode'],'--seed',str(j['seed']),'--targets',str(j['targets']),'--lr','5e-6','--lam',str(j['lam']),'--s0-run',f"qwen_s{j['seed']}_S0",'--teacher-run','qwen_teacher_s42','--max-hours',str(reservation)]
+                    cmd=[sys.executable,'-u',str(HERE/'train_modern.py'),'--gpu',str(gpu),'--name',name,'--role','continuation','--mode',j['mode'],'--seed',str(j['seed']),'--targets',str(j['targets']),'--lr','5e-6','--lam',str(j['lam']),'--s0-run',f"qwen_s{j['seed']}_S0",'--teacher-run','qwen_teacher_s42','--max-hours',str(reservation),'--snapshot-device','cuda']
                 f=(LOGS/(('eval_' if evaluation else '')+name+'.log')).open('w')
                 proc=subprocess.Popen(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
                 active[gpu]=(proc,f,j,time.time())
@@ -59,22 +59,22 @@ def batch(jobs,evaluation=False):
 def main():
     global eval_limit
     # Do not start full jobs until all numerical/cost/memory smokes finish.
-    complete=PHASE/'smoke_chain_complete.json'
+    complete=PHASE/'logging_smoke_complete.json'
     while not complete.exists():time.sleep(30)
     if json.loads((PHASE/'core_test_results.json').read_text())['status']!='PASS':raise RuntimeError('core tests failed')
     eq=json.loads((PHASE/'equivalence_audit.json').read_text())
     probe=json.loads((OUT/'dev_eval_probe/qwen_s42_full_ce_best/summary.json').read_text())
     predicted=(probe['nll_seconds']/probe['test_documents']*3322+probe['generation_seconds']/probe['generation_documents']*512+(probe['wall_seconds']-probe['nll_seconds']-probe['generation_seconds']))/3600
-    # Throughput-based bound, never endpoint metrics. Keep the preregistered 12h reserve.
+    # Throughput-based bound, never endpoint metrics. Measured pre-formal reserve is 5h.
     eval_limit=max(.6,min(1.0,predicted*1.6+.08))
-    if predicted*1.3*16>12:raise RuntimeError('Measured final-evaluation cost exceeds reserved budget; no core launch')
-    names=['cost_ce16','cost_A16','cost_current16','cost_old_current16','smoke_atkd16','smoke_todi16','smoke_weighted_ce16']
+    if predicted*1.3*16>5:raise RuntimeError('Measured final-evaluation cost exceeds reserved budget; no core launch')
+    names=['cost_gpu_ce16','cost_gpu_A16','cost_gpu_current16','cost_gpu_old_current16','smoke_gpu_atkd16','smoke_gpu_todi16','smoke_gpu_weighted_ce16']
     costs=[]
     for name in names:
         s=json.loads((RUNS/name/'summary.json').read_text());ms=[json.loads(l) for l in (RUNS/name/'metrics.jsonl').read_text().splitlines()]
         rows=ms[len(ms)//2:]
-        costs.append(dict(name=name,gpu=0,mode=s['config']['mode'],rate=s['steady_response_targets_per_second'],peak_memory_GiB=s['peak_memory_GiB'],step_seconds=sum(r['update_seconds'] for r in rows)/len(rows),cpu_snapshot_seconds=sum(r['cpu_snapshot_seconds'] for r in rows)/len(rows),update_norm_seconds=sum(r['update_norm_seconds'] for r in rows)/len(rows),allocated_gpu_hours=s['gpu_hours']))
-    write('resource_gate.json',dict(evaluation_probe=probe,estimated_gpu_hours_per_evaluation=predicted,per_eval_reservation=eval_limit,evaluation_reserve=12,costs=costs,seed42_reuse=eq['seed42_reuse_allowed'],optional_teacher='deferred: core and final evaluation take precedence; no resources allocated',test_access=False))
+        costs.append(dict(name=name,gpu=0,mode=s['config']['mode'],rate=s['steady_response_targets_per_second'],peak_memory_GiB=s['peak_memory_GiB'],step_seconds=sum(r['update_seconds'] for r in rows)/len(rows),parameter_snapshot_seconds=sum(r['parameter_snapshot_seconds'] for r in rows)/len(rows),update_norm_seconds=sum(r['update_norm_seconds'] for r in rows)/len(rows),allocated_gpu_hours=s['gpu_hours']))
+    write('resource_gate.json',dict(evaluation_probe=probe,estimated_gpu_hours_per_evaluation=predicted,per_eval_reservation=eval_limit,evaluation_reserve=5,costs=costs,seed42_reuse=eq['seed42_reuse_allowed'],optional_teacher='deferred: core and final evaluation take precedence; no resources allocated',test_access=False))
     screens=[spec(f'screen_{m}_l{lam}',m,lam=lam,targets=250000) for m in ['atkd','todi'] for lam in [.25,1.]]
     core=[spec(f'current_s{s}','current',seed=s) for s in [123,456]]+[spec('weighted_ce_s42','weighted_ce')]
     if not eq['seed42_reuse_allowed']:core.insert(0,spec('current_s42','current'))
