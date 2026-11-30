@@ -1,0 +1,27 @@
+{
+  "exact_equivalent": false,
+  "checks": {
+    "audit_sha256": false,
+    "loss": false,
+    "ce": false,
+    "kd": false,
+    "beta": false,
+    "preclip_norm": false,
+    "update_norm": false
+  },
+  "old_attention_dropout": 0.0,
+  "new_attention_dropout": 0.0,
+  "dropout_modules": [],
+  "old_run": "audit_old_current8",
+  "new_run": "audit_fast_current8",
+  "tested": "8 actual paired AdamW updates; hashes concatenate valid logits, per-token losses/beta, full preclip gradients, full updated parameters and CPU/CUDA RNG",
+  "max_abs_differences": {
+    "loss": 0.003672689833539522,
+    "ce": 0.00278715813746222,
+    "kd": 0.001187733671766611,
+    "beta": 0.0007979285575655665,
+    "preclip_norm": 0.05233955383300781,
+    "update_norm": 6.517117058388311e-06
+  },
+  "seed42_reuse_allowed": false
+}

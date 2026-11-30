@@ -4,9 +4,11 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[4];HERE=Path(__file__).resolve().parent;PHASE=HERE.parent
 OUT=ROOT/'outputs/phase5b';LOGS=OUT/'launcher_logs';LOGS.mkdir(exist_ok=True)
 def run(name,mode,extra=(),audit=False):
+    existing=OUT/'modern_runs'/name/'summary.json'
+    if existing.exists():return json.loads(existing.read_text())
     cmd=[sys.executable,'-u',str(HERE/'train_modern.py'),'--gpu','0','--name',name,'--role','continuation','--mode',mode,'--targets','1000000','--lr','5e-6','--lam','1','--seed','42','--s0-run','qwen_s42_S0','--teacher-run','qwen_teacher_s42','--smoke-steps','8' if audit else '16','--max-hours','.35']+list(extra)
     if audit:cmd+=['--audit-equivalence']
-    with (LOGS/(name+'.log')).open('w') as f:subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
+    with (LOGS/(name+'.log')).open('a') as f:subprocess.run(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT,check=True)
     return json.loads((OUT/'modern_runs'/name/'summary.json').read_text())
 old=run('audit_old_current8','current',['--legacy-current'],True)
 new=run('audit_fast_current8','current',audit=True)

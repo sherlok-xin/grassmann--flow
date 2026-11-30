@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "tokens": 17,
+  "vocab": 31,
+  "checks": [
+    "detached full target",
+    "probability normalization",
+    "target=max(teacher,student)",
+    "probability mixture identity",
+    "adaptive weighted CE/KD gradient identity",
+    "gold-logit gradient never opposes CE at fixed logits",
+    "weighted CE gradient",
+    "constrained KL projection along optimal conditional tail"
+  ],
+  "max_gradient_error": 4.76837158203125e-07,
+  "scope": "CPU mathematical checks; actual model equivalence separately audited"
+}
