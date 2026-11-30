@@ -116,6 +116,9 @@ def main():
         r=RUNS/j['name'] if (RUNS/j['name']).exists() else OLD/j['name'];s=json.loads((r/'summary.json').read_text())
         if s['status']!='COMPLETE' or s['smoke']:raise RuntimeError('Incomplete/smoke endpoint')
         if s['config']['targets']!=1000000 or s['config']['seed']!=j['seed']:raise RuntimeError('Endpoint protocol mismatch')
+        ce=json.loads((OLD/f"qwen_s{j['seed']}_full_ce/summary.json").read_text())
+        for field in ['seed','S0_sha256','data_sha256','plan_sha256','total_steps','targets','lr','warmup','batch','micro','optimizer','precision','clip','trainable_lora']:
+            if s['config']['identity'][field]!=ce['config']['identity'][field]:raise RuntimeError('Paired CE identity mismatch: '+j['name']+' '+field)
         checkpoints[j['name']+'/best.pt']=sha(r/'best.pt');sources[j['name']]=str(r.relative_to(ROOT))
         if checkpoints[j['name']+'/best.pt']!=s['selected_sha256']:raise RuntimeError('Checkpoint changed after selection')
         j['selected_dev_nll']=s['selected_dev_nll'];j['selected_step']=s['selected_step']
