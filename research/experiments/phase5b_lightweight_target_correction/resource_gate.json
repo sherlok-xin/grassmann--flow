@@ -1,0 +1,108 @@
+{
+  "evaluation_probe": {
+    "run": "qwen_s42_full_ce",
+    "checkpoint": "best.pt",
+    "checkpoint_sha256": "64af573e2ed10972679332ec78c686528a616a51bbe386165a7ce8fc6d78bf8f",
+    "test_nll": 0.5484414340909787,
+    "response_targets": 2327,
+    "test_documents": 64,
+    "rougeL": 0.6847740979455462,
+    "rougeL_scale": "0 to 1",
+    "generation_documents": 16,
+    "metric": "rouge-score 0.1.2 rougeL Fmeasure with Porter stemming",
+    "decoding": "greedy 128 max new tokens; im_end or endoftext stop",
+    "reference_responses": "synthetic; ROUGE is not factual correctness or general instruction ability",
+    "wall_seconds": 20.21370219020173,
+    "nll_seconds": 3.0986485881730914,
+    "generation_seconds": 12.905195148661733,
+    "dev_probe": true,
+    "training_or_selection_performed": false,
+    "test_lock_sha256": null,
+    "field_scope_note": "Legacy test_nll/test_documents names in this DEV-ONLY probe; no test data loaded."
+  },
+  "estimated_gpu_hours_per_evaluation": 0.1605598143028894,
+  "per_eval_reservation": 0.6,
+  "evaluation_reserve": 5,
+  "costs": [
+    {
+      "name": "cost_gpu_ce16",
+      "gpu": 0,
+      "mode": "ce",
+      "rate": 140.73170591573165,
+      "peak_memory_GiB": 13.502082824707031,
+      "step_seconds": 2.054441094980575,
+      "parameter_snapshot_seconds": 0.006501650146674365,
+      "update_norm_seconds": 0.08184637135127559,
+      "allocated_gpu_hours": 0.012708406870305125
+    },
+    {
+      "name": "cost_gpu_A16",
+      "gpu": 0,
+      "mode": "reference",
+      "rate": 109.75181554912062,
+      "peak_memory_GiB": 16.627556324005127,
+      "step_seconds": 2.6343527763383463,
+      "parameter_snapshot_seconds": 0.006491454958450049,
+      "update_norm_seconds": 0.0821839623968117,
+      "allocated_gpu_hours": 0.016158294545020907
+    },
+    {
+      "name": "cost_gpu_current16",
+      "gpu": 0,
+      "mode": "current",
+      "rate": 109.81740619190724,
+      "peak_memory_GiB": 16.627540111541748,
+      "step_seconds": 2.6327793564414605,
+      "parameter_snapshot_seconds": 0.006499133014585823,
+      "update_norm_seconds": 0.08217952586710453,
+      "allocated_gpu_hours": 0.01616595845022756
+    },
+    {
+      "name": "cost_gpu_old_current16",
+      "gpu": 0,
+      "mode": "current",
+      "rate": 99.5006779809608,
+      "peak_memory_GiB": 16.776307582855225,
+      "step_seconds": 2.9057590949814767,
+      "parameter_snapshot_seconds": 0.00650790159124881,
+      "update_norm_seconds": 0.08196847001090646,
+      "allocated_gpu_hours": 0.017269497262184613
+    },
+    {
+      "name": "smoke_gpu_atkd16",
+      "gpu": 0,
+      "mode": "atkd",
+      "rate": 102.32037039228229,
+      "peak_memory_GiB": 16.626449584960938,
+      "step_seconds": 2.825683672679588,
+      "parameter_snapshot_seconds": 0.006531588267534971,
+      "update_norm_seconds": 0.08227754180552438,
+      "allocated_gpu_hours": 0.016715868991903134
+    },
+    {
+      "name": "smoke_gpu_todi16",
+      "gpu": 0,
+      "mode": "todi",
+      "rate": 126.90975470955584,
+      "peak_memory_GiB": 16.627540111541748,
+      "step_seconds": 2.278193671256304,
+      "parameter_snapshot_seconds": 0.006495299458038062,
+      "update_norm_seconds": 0.08206255256664008,
+      "allocated_gpu_hours": 0.014451057998618733
+    },
+    {
+      "name": "smoke_gpu_weighted_ce16",
+      "gpu": 0,
+      "mode": "weighted_ce",
+      "rate": 128.0413988330064,
+      "peak_memory_GiB": 16.622013092041016,
+      "step_seconds": 2.2580587422125973,
+      "parameter_snapshot_seconds": 0.006514611595775932,
+      "update_norm_seconds": 0.08199384936597198,
+      "allocated_gpu_hours": 0.014137937627836234
+    }
+  ],
+  "seed42_reuse": false,
+  "optional_teacher": "only after complete core, before test; reserve teacher plus pair and extra evaluation upfront",
+  "test_access": false
+}
