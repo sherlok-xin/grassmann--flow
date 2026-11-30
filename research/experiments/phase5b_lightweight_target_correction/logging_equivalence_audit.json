@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "checks": {
+    "audit_sha256": true,
+    "loss": true,
+    "ce": true,
+    "kd": true,
+    "beta": true,
+    "preclip_norm": true,
+    "update_norm": true
+  },
+  "scope": "CPU vs CUDA read-only parameter snapshots; 8 exact real AdamW updates with deterministic math SDPA to isolate logging from known nondeterministic SDPA backward. Formal runs retain original automatic SDPA selection.",
+  "frequency": "every step unchanged",
+  "rng_hashed": true,
+  "cuda_snapshot_peak_GiB": 16.667336463928223
+}

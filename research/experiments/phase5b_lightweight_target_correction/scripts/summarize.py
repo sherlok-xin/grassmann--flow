@@ -20,6 +20,7 @@ def main():
         rows.append(dict(method=e['method'],seed=e['seed'],run=name,source='new Phase5B' if r.parent==RUNS else 'reused Phase5',dev_nll=s['selected_dev_nll'],test_nll=ev['test_nll'],rougeL=ev['rougeL'],selected_step=s['selected_step'],s0_dev_nll=s['s0_dev_nll'],teacher_dev_nll=s['teacher_dev_nll'],clip_fraction=s['clip_fraction'],preclip_norm_mean=s['preclip_norm_mean'],update_norm_mean=s['update_norm_mean'],nonfinite_fraction=s['nonfinite_fraction'],warning=s['warning'],original_training_gpu_hours=s['gpu_hours']))
     for r in rows:
         ce=evals[('ce',r['seed'])];ce_s=summaries[('ce',r['seed'])]
+        r['teacher_residual_advantage_over_S0']=r['s0_dev_nll']-r['teacher_dev_nll'] if r['teacher_dev_nll'] is not None else None
         r.update(dev_gain_vs_ce=ce_s['selected_dev_nll']-r['dev_nll'],test_gain_vs_ce=ce['test_nll']-r['test_nll'],rougeL_gain_vs_ce=r['rougeL']-ce['rougeL'])
     for r in rows:
         r['one_use_training_gpu_hours_including_reference']=r['original_training_gpu_hours']+(summaries[('ce',r['seed'])]['gpu_hours'] if r['method']=='A' else 0.)
@@ -46,9 +47,18 @@ def main():
             delta=np.array([x['rougeL']-y['rougeL'] for x,y in zip(a,b)]);rng=np.random.default_rng(20261125)
             boot=[float(delta[rng.integers(0,len(delta),len(delta))].mean()) for _ in range(2000)]
             lo,hi=np.quantile(boot,[.025,.975]);boots.append(dict(seed=seed,comparator=other,metric='rougeL_current_minus_comparator',documents=len(delta),effect=float(delta.mean()),low=float(lo),high=float(hi),uncertainty='paired documents conditional on fixed trained checkpoints; not training-seed uncertainty'))
+    for r in pair:r['dev_test_nll_direction_agreement']=(r['dev_nll_gain']>0)==(r['test_nll_gain']>0) if r['dev_nll_gain']!=0 and r['test_nll_gain']!=0 else 'zero_effect'
     csvwrite('paired_current_comparisons.csv',pair);csvwrite('paired_document_bootstrap.csv',boots)
     resource=read(PHASE/'resource_gate.json');costs=resource['costs'];csvwrite('cost_same_gpu.csv',costs)
     costmap={r['name']:r for r in costs};paired_cost=costmap['cost_gpu_ce16']['step_seconds']+costmap['cost_gpu_A16']['step_seconds'];current_cost=costmap['cost_gpu_current16']['step_seconds']
+    logging_rows=[]
+    for method,oldname,newname in [('ce','cost_ce16','cost_gpu_ce16'),('A','cost_A16','cost_gpu_A16'),('current','cost_current16','cost_gpu_current16'),('old_current','cost_old_current16','cost_gpu_old_current16')]:
+        for device,name in [('cpu',oldname),('cuda',newname)]:
+            path=RUNS/name/'summary.json'
+            if not path.exists():continue
+            ss=read(path);mm=[json.loads(l) for l in (RUNS/name/'metrics.jsonl').read_text().splitlines()][8:]
+            logging_rows.append(dict(method=method,snapshot_device=device,gpu=0,steps=len(mm),steady_seconds_per_update=mean([r['update_seconds'] for r in mm]),snapshot_seconds=mean([r.get('parameter_snapshot_seconds',r.get('cpu_snapshot_seconds')) for r in mm]),update_norm_seconds=mean([r['update_norm_seconds'] for r in mm]),peak_memory_GiB=ss['peak_memory_GiB'],training_rng_changed=False))
+    csvwrite('cost_logging_comparison.csv',logging_rows)
     allocation=[dict(name=k,status=v['status'],gpu=v['gpu'],gpu_hours=v.get('gpu_hours'),reserved_gpu_hours=v['reservation']) for k,v in ledger['runs'].items()];csvwrite('budget_accounting.csv',allocation)
     spent=sum(r['gpu_hours'] for r in allocation if r['gpu_hours'] is not None)
     assert all(r['status']=='COMPLETE' for r in allocation), 'Failed/live allocation must be audited before final claims'
@@ -57,6 +67,7 @@ def main():
     win=read(PHASE/'literature_selection.json');eq=read(PHASE/'equivalence_audit.json')
     def stat(m,metric):return next(r for r in stats if r['method']==m and r['metric']==metric)
     def fmt(r):return f"{r['mean']:+.6f}"+(f" ± {r['sample_sd']:.6f}" if r['sample_sd'] is not None else ' (single seed)')+f"; positive {r['positive']}/{r['n_seeds']}"
+    ap=[r['test_nll_gain'] for r in pair if r['comparator']=='A']
     curr=stat('current','test_gain_vs_ce');litp=[r['test_nll_gain'] for r in pair if r['comparator']=='literature'];wce=next(r for r in pair if r['comparator']=='weighted_ce')
     table='| Method | Dev gain vs CE | Test gain vs CE | ROUGE-L gain vs CE |\n|---|---|---|---|\n'+'\n'.join(f"| {m} | {fmt(stat(m,'dev_gain_vs_ce'))} | {fmt(stat(m,'test_gain_vs_ce'))} | {fmt(stat(m,'rougeL_gain_vs_ce'))} |" for m in ['kd','A','current','literature','weighted_ce'])
     report=f'''# Phase 5B final report
@@ -74,6 +85,8 @@ Seed-42 old-current reuse permitted: {eq['seed42_reuse_allowed']}. See equivalen
 Positive NLL gain means lower NLL than matched CE. ± denotes sample SD across three student seeds. ROUGE-L is F1 on [0,1]. Seed 42 participates in development selection; three-seed estimates include that exploratory seed. Weighted CE has one seed only.
 
 {table}
+
+Current minus independent-reference A test-NLL benefit (NLL_A−NLL_current): {mean(ap):+.6f} ± {sd(ap):.6f}, positive {sum(x>0 for x in ap)}/3. This is not a formal equivalence test.
 
 Current minus selected literature test-NLL benefit (NLL_literature−NLL_current): {mean(litp):+.6f} ± {sd(litp):.6f}, positive {sum(x>0 for x in litp)}/3. Current minus weighted-CE benefit: {wce['test_nll_gain']:+.6f}, seed 42 only. These are observed comparisons, not an equivalence margin or proof of a general mechanism. Inspect results_multiseed.csv and paired_current_comparisons.csv for individual values. Generation bootstrap intervals resample the same 512 documents within each seed and are distinct from variation across training seeds.
 
