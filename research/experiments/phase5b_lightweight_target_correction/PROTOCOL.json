@@ -74,7 +74,7 @@
     "optional teacher adaptation only if core plus evaluation fully funded"
   ],
   "evaluation": {
-    "runs": "CE, tuned KD, independent-reference A, current, selected modern literature each three seeds; weighted CE seed42 (16 endpoints)",
+    "runs": "CE, tuned KD, independent-reference A, current, selected modern literature each three seeds; weighted CE seed42 (16 endpoints); add optional new-teacher KD/current seed42 pair only if pre-test gate passes",
     "nll": "All 3322 frozen test documents, response tokens; checkpoint hashes locked before test access",
     "generation": "First 512 frozen test documents; greedy, max_new_tokens=128, im_end/endoftext stop, rouge-score 0.1.2 Porter-stemmed ROUGE-L F1. Synthetic-reference overlap, not factual correctness.",
     "bootstrap": "2000 paired document resamples seed20261125, 95% percentile; per-seed descriptive interval distinct from sample SD across 3 training seeds"
@@ -85,7 +85,8 @@
     "lr": 5e-05,
     "source": "restore exact best qwen_teacher_s42 adapter; continuation TRAIN only",
     "gate": "strict dev improvement, then only KD/current seed42 if remaining budget pays pair and evaluation",
-    "interpretation": "not a pure likelihood intervention"
+    "interpretation": "not a pure likelihood intervention",
+    "budget_gate": "After core: reserve 3.2h teacher + .4h smoke + 2*4.8h paired students + 2 evaluation reservations + primary 5h evaluation reserve. Skip if unavailable. All before test lock."
   },
   "stopping": "No additional grid, lambda, clipping, Phase 6, manuscript edits, or submission. If resources cannot cover the fixed core, mark incomplete rather than silently shrink budgets or violate cap. Preserve failed artifacts.",
   "resource_revision_before_formal_training": {

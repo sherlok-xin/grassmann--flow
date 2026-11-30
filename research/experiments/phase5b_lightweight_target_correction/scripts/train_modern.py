@@ -28,6 +28,7 @@ def main():
     p.add_argument('--eval-targets',type=int,default=500000);p.add_argument('--smoke-steps',type=int)
     p.add_argument('--max-hours',type=float,default=16.);p.add_argument('--student-lora',action='store_true')
     p.add_argument('--save-states',action='store_true')
+    p.add_argument('--continue-teacher',action='store_true')
     p.add_argument('--snapshot-device',choices=['cpu','cuda'],default='cpu')
     p.add_argument('--deterministic-audit',action='store_true')
     p.add_argument('--legacy-current',action='store_true')
@@ -55,6 +56,7 @@ def main():
         torch.backends.cuda.enable_flash_sdp(False)
         torch.backends.cuda.enable_mem_efficient_sdp(False)
         torch.backends.cuda.enable_math_sdp(True)
+    if a.continue_teacher and (a.role!='teacher' or not a.teacher_run):raise ValueError('teacher continuation requires role teacher and exact source adapter')
     if a.micro<1 or a.batch%a.micro:raise ValueError('micro must divide batch')
     if a.cache_gold and (a.mode!='ce' or a.role!='continuation'):raise ValueError('cache only the independent CE continuation')
     if a.role!='continuation' and a.mode!='ce':raise ValueError('preparation/teacher must use CE only')
@@ -67,9 +69,9 @@ def main():
             ent=manifest['files'][split];path=ROOT/ent['path']
             if sha(path)!=ent['sha256']:raise ValueError('SFT data hash mismatch')
             with np.load(path) as d:return {k:d[k] for k in d.files}
-        train=load_data('continuation' if a.role=='continuation' else 'preparation')
+        train=load_data('continuation' if a.role=='continuation' or a.continue_teacher else 'preparation')
         dev=load_data('dev')
-        # Teacher uses only preparation documents; no hidden training on control/dev/test.
+        # Optional teacher continuation explicitly consumes continuation TRAIN; never control/dev/test.
         nt=(train['labels'][:,1:]!=-100).sum(1);n=len(nt);plan=[];used_targets=0;epoch=0
         while used_targets<a.targets:
             perm=np.random.default_rng(20261125+a.seed+epoch).permutation(n)
@@ -94,6 +96,9 @@ def main():
         model.gradient_checkpointing_enable(gradient_checkpointing_kwargs={'use_reentrant':False})
         if is_lora:model.enable_input_require_grads()
         runs=ROOT/'outputs/phase5/modern_runs'
+        def resolve_run(name):
+            p=ROOT/'outputs/phase5b/modern_runs'/name
+            return p if p.exists() else runs/name
         s0_hash=assets['models'][repo]['revision']
         def read_weights(path):return torch.load(path,map_location='cpu',weights_only=True)
         def set_weights(weights):
@@ -102,6 +107,8 @@ def main():
         def save_weights(path):
             weights=get_peft_model_state_dict(model) if is_lora else model.state_dict()
             torch.save(weights,path)
+        if a.continue_teacher:
+            init=resolve_run(a.teacher_run)/'best.pt';s0_hash=sha(init);load_adapter_exact(model,read_weights(init))
         if a.role=='continuation':
             if not a.s0_run:
                 if not a.smoke_steps:raise ValueError('exact prepared S0 required')
@@ -116,13 +123,13 @@ def main():
                 local_files_only=True,torch_dtype=torch.bfloat16,attn_implementation='sdpa').cuda()
             teacher=get_peft_model(teacher,LoraConfig(**lcfg))
             if a.teacher_run:
-                path=runs/a.teacher_run/'best.pt';load_adapter_exact(teacher,read_weights(path));teacher_hash=sha(path)
+                path=resolve_run(a.teacher_run)/'best.pt';load_adapter_exact(teacher,read_weights(path));teacher_hash=sha(path)
             else:teacher_hash='unadapted_resource_smoke:'+assets['models']['Qwen/Qwen3-1.7B-Base']['revision']
             teacher.eval().requires_grad_(False);teacher.config.use_cache=False
         seed(a.seed)
         params=[v for v in model.parameters() if v.requires_grad]
         opt=torch.optim.AdamW(params,lr=a.lr,weight_decay=.01,betas=(.9,.999),eps=1e-8)
-        identity=dict(seed=a.seed,S0_sha256=s0_hash,data_sha256=manifest['files']['continuation' if a.role=='continuation' else 'preparation']['sha256'],
+        identity=dict(seed=a.seed,S0_sha256=s0_hash,data_sha256=manifest['files']['continuation' if a.role=='continuation' or a.continue_teacher else 'preparation']['sha256'],
             plan_sha256=digest(plan),total_steps=total,targets=sum(x['targets'] for x in plan),lr=a.lr,
             warmup=warmup,batch=a.batch,micro=a.micro,optimizer='AdamW .9 .999 eps1e-8 wd.01',
             precision='FP32 trainable student parameters BF16 autocast' if not is_lora else 'BF16 frozen base FP32 LoRA',

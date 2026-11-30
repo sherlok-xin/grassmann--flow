@@ -32,7 +32,7 @@ def batch(jobs,evaluation=False):
             for gpu in free:
                 if not pending:break
                 j=pending[0]
-                reservation=eval_limit if evaluation else (1.7 if j['targets']==250000 else 4.8)
+                reservation=eval_limit if evaluation else j.get('max_hours',1.7 if j['targets']==250000 else 4.8)
                 # Existing live jobs may not have entered their ledger yet; count local reservations too.
                 ledger=json.loads((OUT/'accounting.json').read_text())
                 not_entered=sum(x[2]['_reservation'] for x in active.values() if x[2]['_ledger_name'] not in ledger['runs'])
@@ -46,7 +46,10 @@ def batch(jobs,evaluation=False):
                     cmd=[sys.executable,'-u',str(HERE/'evaluate_modern.py'),'--gpu',str(gpu),'--run',name,'--max-hours',str(reservation)]
                 else:
                     j['_ledger_name']=name
-                    cmd=[sys.executable,'-u',str(HERE/'train_modern.py'),'--gpu',str(gpu),'--name',name,'--role','continuation','--mode',j['mode'],'--seed',str(j['seed']),'--targets',str(j['targets']),'--lr','5e-6','--lam',str(j['lam']),'--s0-run',f"qwen_s{j['seed']}_S0",'--teacher-run','qwen_teacher_s42','--max-hours',str(reservation),'--snapshot-device','cuda']
+                    cmd=[sys.executable,'-u',str(HERE/'train_modern.py'),'--gpu',str(gpu),'--name',name,'--role',j.get('role','continuation'),'--mode',j['mode'],'--seed',str(j['seed']),'--targets',str(j['targets']),'--lr',str(j.get('lr',5e-6)),'--lam',str(j['lam']),'--s0-run',f"qwen_s{j['seed']}_S0",'--teacher-run',j.get('teacher','qwen_teacher_s42'),'--max-hours',str(reservation),'--snapshot-device','cuda']
+                if not evaluation and j.get('role')=='teacher':
+                    k=cmd.index('--s0-run');del cmd[k:k+2];cmd+=['--continue-teacher']
+                if not evaluation and j.get('smoke'):cmd+=['--smoke-steps','8']
                 f=(LOGS/(('eval_' if evaluation else '')+name+'.log')).open('w')
                 proc=subprocess.Popen(cmd,cwd=ROOT,stdout=f,stderr=subprocess.STDOUT)
                 active[gpu]=(proc,f,j,time.time())
@@ -61,6 +64,7 @@ def main():
     # Do not start full jobs until all numerical/cost/memory smokes finish.
     complete=PHASE/'logging_smoke_complete.json'
     while not complete.exists():time.sleep(30)
+    if not json.loads((PHASE/'logging_equivalence_audit.json').read_text())['passed']:raise RuntimeError('logging equivalence failed')
     if json.loads((PHASE/'core_test_results.json').read_text())['status']!='PASS':raise RuntimeError('core tests failed')
     eq=json.loads((PHASE/'equivalence_audit.json').read_text())
     probe=json.loads((OUT/'dev_eval_probe/qwen_s42_full_ce_best/summary.json').read_text())
@@ -74,7 +78,7 @@ def main():
         s=json.loads((RUNS/name/'summary.json').read_text());ms=[json.loads(l) for l in (RUNS/name/'metrics.jsonl').read_text().splitlines()]
         rows=ms[len(ms)//2:]
         costs.append(dict(name=name,gpu=0,mode=s['config']['mode'],rate=s['steady_response_targets_per_second'],peak_memory_GiB=s['peak_memory_GiB'],step_seconds=sum(r['update_seconds'] for r in rows)/len(rows),parameter_snapshot_seconds=sum(r['parameter_snapshot_seconds'] for r in rows)/len(rows),update_norm_seconds=sum(r['update_norm_seconds'] for r in rows)/len(rows),allocated_gpu_hours=s['gpu_hours']))
-    write('resource_gate.json',dict(evaluation_probe=probe,estimated_gpu_hours_per_evaluation=predicted,per_eval_reservation=eval_limit,evaluation_reserve=5,costs=costs,seed42_reuse=eq['seed42_reuse_allowed'],optional_teacher='deferred: core and final evaluation take precedence; no resources allocated',test_access=False))
+    write('resource_gate.json',dict(evaluation_probe=probe,estimated_gpu_hours_per_evaluation=predicted,per_eval_reservation=eval_limit,evaluation_reserve=5,costs=costs,seed42_reuse=eq['seed42_reuse_allowed'],optional_teacher='only after complete core, before test; reserve teacher plus pair and extra evaluation upfront',test_access=False))
     screens=[spec(f'screen_{m}_l{lam}',m,lam=lam,targets=250000) for m in ['atkd','todi'] for lam in [.25,1.]]
     core=[spec(f'current_s{s}','current',seed=s) for s in [123,456]]+[spec('weighted_ce_s42','weighted_ce')]
     if not eq['seed42_reuse_allowed']:core.insert(0,spec('current_s42','current'))
@@ -85,10 +89,28 @@ def main():
     write('literature_selection.json',dict(method=w['mode'],lam=w['lam'],temperature=1,rule='minimum final 250k-target dev NLL, ties lambda then method',screens=[dict(name=j['name'],final_dev_nll=summary(j)['final_dev_nll']) for j in screens],test_access=False))
     literature=[spec(f'literature_s{s}',w['mode'],seed=s,lam=w['lam']) for s in [42,123,456]]
     batch(literature)
+    extension=[]
+    required=5.+3.2+2*4.8+2*eval_limit+.4
+    ext=dict(required_remaining_reservation=required,available_gpu_hours=budget_remaining(),status='SKIPPED_BUDGET',test_access=False)
+    if budget_remaining()>=required:
+        teacher=spec('teacher_continuation_s42','ce',lam=0.)
+        teacher.update(role='teacher',lr=5e-5,max_hours=3.2)
+        smoke=dict(teacher,name='smoke_teacher_continuation8',smoke=True,max_hours=.4)
+        batch([smoke]);batch([teacher])
+        ts=summary(teacher)
+        ext.update(status='TEACHER_ADAPTED',initial_dev_nll=ts['s0_dev_nll'],selected_dev_nll=ts['selected_dev_nll'],selected_step=ts['selected_step'],teacher_still_weaker_than_CE=ts['selected_dev_nll']>json.loads((OLD/'qwen_s42_full_ce/summary.json').read_text())['selected_dev_nll'])
+        if ts['selected_step']>0 and ts['selected_dev_nll']<ts['s0_dev_nll'] and budget_remaining()>=5.+2*4.8+2*eval_limit:
+            pair=[spec('adapted_teacher_kd_s42','kd',lam=.25),spec('adapted_teacher_current_s42','current')]
+            for j in pair:j['teacher']='teacher_continuation_s42'
+            batch(pair)
+            extension=[dict(name=pair[0]['name'],method='kd_adapted',seed=42),dict(name=pair[1]['name'],method='current_adapted',seed=42)]
+            ext['status']='TEACHER_AND_PAIRED_STUDENTS_COMPLETE'
+        else:ext['paired_students']='SKIPPED_NO_DEV_IMPROVEMENT_OR_BUDGET'
+    write('teacher_extension.json',ext)
     chosen=[]
     for seed in [42,123,456]:
         for method,name in [('ce',f'qwen_s{seed}_full_ce'),('kd',f'qwen_s{seed}_full_kd'),('A',f'qwen_s{seed}_full_reference'),('current','qwen_s42_ablation_current' if seed==42 and eq['seed42_reuse_allowed'] else f'current_s{seed}'),('literature',f'literature_s{seed}')]:chosen.append(dict(name=name,method=method,seed=seed))
-    chosen.append(dict(name='weighted_ce_s42',method='weighted_ce',seed=42))
+    chosen.append(dict(name='weighted_ce_s42',method='weighted_ce',seed=42));chosen+=extension
     checkpoints={};sources={}
     for j in chosen:
         r=RUNS/j['name'] if (RUNS/j['name']).exists() else OLD/j['name'];s=json.loads((r/'summary.json').read_text())
@@ -98,7 +120,7 @@ def main():
         if checkpoints[j['name']+'/best.pt']!=s['selected_sha256']:raise RuntimeError('Checkpoint changed after selection')
         j['selected_dev_nll']=s['selected_dev_nll'];j['selected_step']=s['selected_step']
     write('modern_test_lock.json',dict(checkpoints=checkpoints,sources=sources,endpoints=chosen,selection_complete=True,protocol_sha256=sha(PHASE/'PROTOCOL.json'),test_access_before_lock=False,created_unix=time.time()))
-    write('training_complete.json',dict(complete=True,test_complete=False,teacher_extension='SKIPPED_CORE_AND_EVALUATION_PRIORITY',remaining_gpu_hours=budget_remaining()))
+    write('training_complete.json',dict(complete=True,test_complete=False,teacher_extension=ext,remaining_gpu_hours=budget_remaining()))
     batch(chosen,evaluation=True)
     subprocess.run([sys.executable,str(HERE/'summarize.py')],cwd=ROOT,check=True)
     write('DONE.json',dict(status='COMPLETE',remaining_gpu_hours=budget_remaining(),no_phase6=True,git_publication='local watcher only',finished_unix=time.time()))

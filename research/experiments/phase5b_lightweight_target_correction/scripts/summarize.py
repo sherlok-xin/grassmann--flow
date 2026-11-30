@@ -21,6 +21,8 @@ def main():
     for r in rows:
         ce=evals[('ce',r['seed'])];ce_s=summaries[('ce',r['seed'])]
         r.update(dev_gain_vs_ce=ce_s['selected_dev_nll']-r['dev_nll'],test_gain_vs_ce=ce['test_nll']-r['test_nll'],rougeL_gain_vs_ce=r['rougeL']-ce['rougeL'])
+    for r in rows:
+        r['one_use_training_gpu_hours_including_reference']=r['original_training_gpu_hours']+(summaries[('ce',r['seed'])]['gpu_hours'] if r['method']=='A' else 0.)
     csvwrite('results_multiseed.csv',rows)
     optkeys=['method','seed','run','selected_step','clip_fraction','preclip_norm_mean','update_norm_mean','nonfinite_fraction','warning']
     csvwrite('optimization_audit.csv',[{k:r[k] for k in optkeys} for r in rows])
@@ -51,6 +53,7 @@ def main():
     spent=sum(r['gpu_hours'] for r in allocation if r['gpu_hours'] is not None)
     assert all(r['status']=='COMPLETE' for r in allocation), 'Failed/live allocation must be audited before final claims'
     assert spent<=40
+    extension=read(PHASE/'teacher_extension.json')
     win=read(PHASE/'literature_selection.json');eq=read(PHASE/'equivalence_audit.json')
     def stat(m,metric):return next(r for r in stats if r['method']==m and r['metric']==metric)
     def fmt(r):return f"{r['mean']:+.6f}"+(f" ± {r['sample_sd']:.6f}" if r['sample_sd'] is not None else ' (single seed)')+f"; positive {r['positive']}/{r['n_seeds']}"
@@ -58,7 +61,7 @@ def main():
     table='| Method | Dev gain vs CE | Test gain vs CE | ROUGE-L gain vs CE |\n|---|---|---|---|\n'+'\n'.join(f"| {m} | {fmt(stat(m,'dev_gain_vs_ce'))} | {fmt(stat(m,'test_gain_vs_ce'))} | {fmt(stat(m,'rougeL_gain_vs_ce'))} |" for m in ['kd','A','current','literature','weighted_ce'])
     report=f'''# Phase 5B final report
 
-Status: COMPLETE. Core training and locked final evaluation completed. Total new allocation cost {spent:.6f} GPUh / 40. No teacher extension, Phase 6, manuscript edits, or submission. Historical Phase 5 costs are disclosed separately, not charged twice.
+Status: COMPLETE. Core training and locked final evaluation completed. Total new allocation cost {spent:.6f} GPUh / 40. Teacher extension status: {extension['status']}. No Phase 6, manuscript edits, or submission. Historical Phase 5 costs are disclosed separately, not charged twice.
 
 ## Protocol and selection
 
@@ -78,7 +81,7 @@ Current minus selected literature test-NLL benefit (NLL_literature−NLL_current
 
 The same-GPU 16-update benchmark, identical every-step logging, measures steady current {current_cost:.4f} s/update versus A+independent CE {paired_cost:.4f} s/update (current ratio {current_cost/paired_cost:.4f}). This is a short steady-state microbenchmark, not a matched full-run wall-time claim. Both A stages are charged once; amortized reference reuse is a different costing scenario. Parameter snapshot and update-norm seconds are explicitly exported. All new formal runs use CUDA snapshots after exact deterministic logging-equivalence validation; every-step frequency is unchanged. Historical baselines used CPU snapshots. New run wall-time includes loading, validation and checkpoints. There is no extra current reference forward.
 
-CLIP_SATURATION_WARNING remains attached to saturated arms. Finite gradients do not eliminate optimization confounding. Parameter gradient norms and actual AdamW update norms are recorded. Weighted CE still requires teacher inference. The adapted teacher has worse dev likelihood than the student; size, adaptation history and quality are not causally isolated. No optional teacher extension was run; scarce budget prioritized complete paired core and final evaluation.
+CLIP_SATURATION_WARNING remains attached to saturated arms. Finite gradients do not eliminate optimization confounding. Parameter gradient norms and actual AdamW update norms are recorded. Weighted CE still requires teacher inference. The adapted teacher has worse dev likelihood than the student; size, adaptation history and quality are not causally isolated. Optional teacher status: {extension['status']}; exact budget gate and development result are in teacher_extension.json. Any adapted-teacher pair is seed42 only and changes training history/data exposure as well as likelihood; it is not a pure NLL intervention. Additional endpoints, if any, appear separately in results_multiseed.csv.
 
 ## Scientific interpretation boundaries
 
@@ -89,7 +92,7 @@ Preserved Phase 5 boundaries: WT2 A failed to beat tuned KD; TinyStories A faile
     (PHASE/'REPORT.md').write_text(report)
     zh=f'''# Phase 5B 中文总结
 
-核心实验与最终评估已完成，新增计费 {spent:.4f}/40 GPU 小时。未启动 Phase 6、教师扩展或改写旧稿。当前学生目标修正的公式与自适应 CE/KD 加权等价，独立 CE 参考不再作为不可替代性主张。
+核心实验与最终评估已完成，新增计费 {spent:.4f}/40 GPU 小时。未启动 Phase 6 或改写旧稿。可选教师扩展状态：{extension['status']}，详情见 teacher_extension.json；不得解释为只改变教师 NLL 的纯因果实验。当前学生目标修正的公式与自适应 CE/KD 加权等价，独立 CE 参考不再作为不可替代性主张。
 
 current 对 CE 的 test NLL 配对收益：{fmt(curr)}。直接在 Qwen 上筛选出的现代基线为 {win['method']}、λ={win['lam']}；current 对它的 test NLL 收益均值 {mean(litp):+.6f}，sample SD {sd(litp):.6f}，正向 {sum(x>0 for x in litp)}/3。对 matched weighted-CE 的 seed42 收益 {wce['test_nll_gain']:+.6f}。负值必须解释为 current 更差，不能淡化成成功。
 
