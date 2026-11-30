@@ -1,6 +1,6 @@
 # Development screening and pilot status
 
-Snapshot: 2026-11-29T14:22:30+08:00.
+Snapshot: 2026-11-30T10:48:29+08:00.
 
 These are seed-42 development results. They are not test endpoints or independent-seed confirmations.
 The frozen promotion rule chooses the lowest trained screen dev NLL; subsequent checkpoint selection includes S0.

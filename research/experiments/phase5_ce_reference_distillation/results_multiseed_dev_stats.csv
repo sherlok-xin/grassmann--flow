@@ -1,0 +1,11 @@
+domain,method,n_preparation_seeds,mean_dev_nll,sample_SD_dev_nll,mean_gain_vs_CE,sample_SD_gain_vs_CE,positive_gain_seeds,negative_gain_seeds,scope
+wt2,ce,3,4.361613671614927,0.011885897226506825,0.0,0.0,0,0,development only; seed42 used for exploration; shared teacher within primary comparison
+wt2,kd,3,4.219035270059123,0.013638691315836636,0.14257840155580404,0.005563326321409314,3,0,development only; seed42 used for exploration; shared teacher within primary comparison
+wt2,wclip,3,4.2224183424116895,0.016249903392953496,0.13919532920323796,0.007246301661486298,3,0,development only; seed42 used for exploration; shared teacher within primary comparison
+qwen,ce,3,0.5429079551922772,0.0007079111500348592,0.0,0.0,0,0,development only; seed42 used for exploration; shared teacher within primary comparison
+qwen,kd,3,0.5434851878786237,0.0006000177365704034,-0.0005772326863464627,0.00011661184238398655,0,3,development only; seed42 used for exploration; shared teacher within primary comparison
+qwen,reference,3,0.5369090803984911,0.000542875089604608,0.005998874793786173,0.0002045500314352517,3,0,development only; seed42 used for exploration; shared teacher within primary comparison
+qwen,literature,3,0.5519255500565827,0.0005436607957495174,-0.009017594864305497,0.00016557474115991386,0,3,development only; seed42 used for exploration; shared teacher within primary comparison
+ts,ce,1,1.3374552552422028,,0.0,,0,0,development only; seed42 used for exploration; shared teacher within primary comparison
+ts,kd,1,1.345016856776824,,-0.007561601534621154,,0,1,development only; seed42 used for exploration; shared teacher within primary comparison
+ts,reference,1,1.3844685716969394,,-0.04701331645473661,,0,1,development only; seed42 used for exploration; shared teacher within primary comparison

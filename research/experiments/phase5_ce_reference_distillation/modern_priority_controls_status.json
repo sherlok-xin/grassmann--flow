@@ -1,0 +1,11 @@
+{
+  "training_complete": true,
+  "test_access": false,
+  "protocol_commit": "eaefd1527bb1939bb1631dbf4494f0ac5ffd1534",
+  "runs": [
+    "qwen_s42_ablation_permuted",
+    "qwen_s42_ablation_current",
+    "qwen_s42_ablation_mean"
+  ],
+  "evaluation_and_analysis_pending": true
+}

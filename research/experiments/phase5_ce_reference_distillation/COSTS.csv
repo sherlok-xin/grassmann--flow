@@ -102,9 +102,18 @@ qwen_s456_full_reference,COMPLETE,2,12.0,3.488488462193895,3.488488462193895,179
 qwen_teacher_s123,COMPLETE,2,12.0,2.899278386436636,2.899278386436636,1795897328.423747,1795907765.779438,allocated GPU wall time including loading evaluation cache snapshots and contention
 qwen_s42_teacher123_kd,COMPLETE,2,12.0,3.2818071263675423,3.2818071263675423,1795907806.6897602,1795919621.156353,allocated GPU wall time including loading evaluation cache snapshots and contention
 qwen_s42_teacher123_reference,COMPLETE,2,12.0,3.498531408200765,3.498531408200765,1795919678.266458,1795932272.901982,allocated GPU wall time including loading evaluation cache snapshots and contention
-wt2_s123_full_ce,RUNNING,0,2.0,,0.24023761398262447,1795932279.7404585,,allocated GPU wall time including loading evaluation cache snapshots and contention
-wt2_s123_full_wclip,RUNNING,2,2.0,,0.010155577659606934,1795933108.0357995,,allocated GPU wall time including loading evaluation cache snapshots and contention
-wt2_s123_full_kd,RUNNING,1,2.0,,0.01015389945771959,1795933108.041846,,allocated GPU wall time including loading evaluation cache snapshots and contention
-wt2_s456_full_ce,RUNNING,3,2.0,,0.01011956042713589,1795933108.1654708,,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s123_full_ce,COMPLETE,0,2.0,0.35557094967717096,0.35557094967717096,1795932279.7404585,1795933559.8068473,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s123_full_wclip,COMPLETE,2,2.0,0.4928885622470019,0.4928885622470019,1795933108.0357995,1795934882.603664,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s123_full_kd,COMPLETE,1,2.0,0.46470623719505966,0.46470623719505966,1795933108.041846,1795934781.003899,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s456_full_ce,COMPLETE,3,2.0,1.3148641823428786,1.3148641823428786,1795933108.1654708,1795937841.692582,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s456_full_wclip,COMPLETE,0,2.0,0.5287384804172648,0.5287384804172648,1795933568.3249917,1795935471.8962615,allocated GPU wall time including loading evaluation cache snapshots and contention
+wt2_s456_full_kd,COMPLETE,1,2.0,0.4633562790147132,0.4633562790147132,1795934783.5989754,1795936451.688623,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_control_smoke_ce,COMPLETE,2,0.5,0.012610624274238945,0.012610624274238945,1795934890.2291095,1795934935.624256,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_control_smoke_mean,COMPLETE,2,0.5,0.014769273342228391,0.014769273342228391,1795934941.0208473,1795934994.187526,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_s42_ablation_mean,COMPLETE,2,8.0,3.923688021933841,3.923688021933841,1795934999.9694226,1795949125.2449234,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_control_smoke_permuted,COMPLETE,0,0.5,0.013023705090810028,0.013023705090810028,1795935479.882271,1795935526.7654865,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_s42_ablation_permuted,COMPLETE,0,8.0,3.70054300942303,3.70054300942303,1795935532.4398425,1795948854.392406,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_control_smoke_current,COMPLETE,1,0.5,0.015210059059964906,0.015210059059964906,1795936458.9770355,1795936513.731786,allocated GPU wall time including loading evaluation cache snapshots and contention
+qwen_s42_ablation_current,COMPLETE,1,8.0,3.6879434840192293,3.6879434840192293,1795936520.0643895,1795949796.6593695,allocated GPU wall time including loading evaluation cache snapshots and contention
 smoke_audit,PASS,0,,0.02076356400994377,0.02076356400994377,,,bootstrap smoke including model/data setup; reconciled reserve
 smoke_micro16,PASS,0,,0.009351712853078627,0.009351712853078627,,,bootstrap smoke including model/data setup; reconciled reserve

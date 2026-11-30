@@ -1,0 +1,21 @@
+{
+  "name": "wt2_s42_online_search_B",
+  "kind": "B_identical_to_budget_matched_online_HPO",
+  "prefix_run": "wt2_s42_full_reference_ce",
+  "prefix_steps": 0,
+  "selected": {
+    "step": 1792,
+    "dev_nll": 4.247119279360776
+  },
+  "completed_steps": 2940,
+  "dev_schedule": "each controller block; differs from main epoch schedule and not checkpoint-budget matched",
+  "independent_method_success_claim": false,
+  "test_access": false,
+  "action_counts": {
+    "('kd', 1.0)": 6,
+    "('kd', 0.25)": 3,
+    "('ce', 0.0)": 3
+  },
+  "discarded_updates": 192,
+  "allocation_gpu_hours": 0.4835870504935479
+}

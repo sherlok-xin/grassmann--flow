@@ -1,6 +1,14 @@
 # Phase 5 continuation handoff
 
-## Current checkpoint — 2026-11-29
+## Current checkpoint — 2026-11-30: planned training complete
+
+Read REPORT.md, SUMMARY_20261130.md and TRAINING_COMPLETION_AUDIT.json. All scheduled training/forks completed, including all13 parallel-completion jobs. Last finish:2026-11-29 18:56:36 Asia/Shanghai. Ledger:115 COMPLETE allocations, one charged historical failed fork with successful isolated retry, no RUNNING allocation;138.09957188724323 GPUh. Do not duplicate or restart finished queues. Current GPU0–2 occupancy is not evidence that this completed Phase5 queue is active.
+
+WT2 ordinary KD gain vs CE is +0.142578402 ±0.005563326 (sample SD), positive3/3; A is weaker than KD at seed42. TinyStories tuned KD gain is -0.007561602 and A selects S0 (seed42 only). Modern A gain vs CE is +0.005998875 ±0.000204550, positive3/3 preparations, but the new current-student control is only0.000396822 worse than A on seed42. Mean-beta0.549377825 and permuted identity selected S0=0.600764408 are worse than A0.537421449. Independent-reference necessity is not established; do not claim equivalence/significance from one seed. All full modern student arms retain CLIP_SATURATION_WARNING and their adapted teacher is weaker than S0. One-use A+reference cost6.411678 GPUh vs current-reference3.687943; not strict device-matched compute.
+
+The actual AdamW forks and B are summarized in compact CSVs and online_search_B_summary.json. Short-horizon signs vary, and B is identical to online HPO and weaker than tuned KD; no new-controller success. All reported endpoints so far are development-only. There is still no modern_test_lock.json and no modern_evaluation result. Next work is final checkpoint-hash lock, held-out NLL/ROUGE-L, analysis and evidence-based manuscript_v3 reconstruction. No additional training or sweep was launched in the November30 summary turn. Original authorization for evaluation/reconstruction remains; no repeat permission question is needed. Historical evidence and manuscripts are preserved.
+
+## Historical checkpoint — 2026-11-29
 
 The modern three-student-seed and second-teacher program, TinyStories full pilot, WT2 seed42 full controls/forks/B all completed. Read current REPORT.md, modern_dev_multiseed.csv and COMPLETION_STATUS_20261129.md. A is weaker than tuned KD on WT2 and fails on TinyStories; on Qwen it improves development NLL over CE by about 0.006 in 3/3 preparations, but all full student arms are clip-saturated and the adapted teacher is weaker than S0. No test metric or mechanism success is established.
 

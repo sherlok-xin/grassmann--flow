@@ -1,0 +1,9 @@
+H,action,mean_A_H_across_states,positive_states,states,independent_training_seeds,scope
+1,kd,-0.0001976568907027243,1,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+1,reference,-0.0002983758954308395,0,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+8,kd,-0.009984898337899987,1,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+8,reference,-0.006693631042800814,0,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+32,kd,0.0009253378058294478,1,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+32,reference,-0.0030481399031409375,1,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+128,kd,0.03118691259179555,2,3,1,descriptive early/mid/late states of one A trajectory; not seed replication
+128,reference,0.022925631655545804,2,3,1,descriptive early/mid/late states of one A trajectory; not seed replication

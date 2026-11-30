@@ -1,5 +1,11 @@
 # Grassmann / Transformer / Distillation Research Handoff
 
+## 2026-11-30 Phase5 planned training complete; final evaluation pending
+
+All scheduled runs and real AdamW forks completed by2026-11-29 18:56:36 Asia/Shanghai. Read the current Phase5 REPORT.md, SUMMARY_20261130.md, paired-development CSVs and TRAINING_COMPLETION_AUDIT.json. Cost138.099572 GPUh; no running Phase5 allocation. Do not relaunch finished queues. Primary modern A improves validation NLL in3/3 seeds, but current-student reference is only0.000396822 worse on seed42. Independent CE reference necessity is therefore unsupported; all full modern student arms remain clip-saturated and teacher likelihood is weaker than S0. WT2 favors tuned KD; TinyStories A fails. B is online HPO and has no superiority claim.
+
+Final test NLL/ROUGE-L and manuscript_v3 reconstruction are still unfinished. No test lock or evaluation output yet. The next authorized work is locking selected checkpoints and completing evaluation/analysis; no new training was launched during this result-summary turn. Earlier dated entries below describe historical snapshots.
+
 ## 2026-11-29 Phase 5 parallel completion
 
 Read the Phase5 REPORT.md and COMPLETION_STATUS_20261129.md first. The primary Qwen three-seed/second-teacher training, TinyStories pilot, WT2 seed42 controls/forks/B are complete. Only development endpoints are available. Qwen A has about +0.006 NLL gain over CE in 3/3 seeds, while legacy A fails; all Qwen full student arms retain CLIP_SATURATION_WARNING and the adapted teacher is weaker than S0. Mechanism and task-metric claims remain unestablished.

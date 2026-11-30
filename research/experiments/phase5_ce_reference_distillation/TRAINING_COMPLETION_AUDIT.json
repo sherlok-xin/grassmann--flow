@@ -1,0 +1,51 @@
+{
+  "snapshot": "2026-11-30T10:54:39+08:00",
+  "last_training_finished": "2026-11-29T18:56:36+08:00",
+  "allocation_status_counts": {
+    "COMPLETE": 115,
+    "FAILED": 1
+  },
+  "completed_training_summary_count": 112,
+  "summaries_are_not_independent_confirmatory_experiments": true,
+  "parallel_manifest_jobs_verified": [
+    "wt2_s123_full_ce",
+    "wt2_s456_full_wclip",
+    "qwen_control_smoke_permuted",
+    "qwen_s42_ablation_permuted",
+    "wt2_s123_full_kd",
+    "wt2_s456_full_kd",
+    "qwen_control_smoke_current",
+    "qwen_s42_ablation_current",
+    "wt2_s123_full_wclip",
+    "qwen_control_smoke_ce",
+    "qwen_control_smoke_mean",
+    "qwen_s42_ablation_mean",
+    "wt2_s456_full_ce"
+  ],
+  "modern_control_identity_match": true,
+  "selected_NLL_equals_recorded_validation_minimum": true,
+  "paired_S0_provenance_matches_within_seed": true,
+  "WT2_and_Qwen_each_have_three_distinct_prepared_S0_hashes": true,
+  "completed_summaries_nonfinite_fraction_zero": true,
+  "selected_checkpoint_presence_checked": true,
+  "checkpoint_contents_rehashed_in_this_audit": false,
+  "actual_gpu_hours": 138.09957188724323,
+  "ceiling_gpu_hours": 230,
+  "failed_allocations": {
+    "wt2_state_replay_smoke": {
+      "status": "FAILED",
+      "reservation": 0.5,
+      "gpu": 2,
+      "pid": 2021,
+      "started_unix": 1795609153.7511373,
+      "gpu_hours": 0.006998854728363868,
+      "finished_unix": 1795609178.9458778
+    }
+  },
+  "failed_fork_isolated_retry_complete": true,
+  "modern_test_lock_exists": false,
+  "modern_evaluation_summary_count": 0,
+  "training_complete": true,
+  "final_test_evaluation_complete": false,
+  "manuscript_reconstruction_complete": false
+}

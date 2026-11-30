@@ -1,6 +1,6 @@
 schema_version: 1
-updated: "2026-11-29"
-status: phase5_parallel_confirmations_and_modern_priority_controls
+updated: "2026-11-30"
+status: phase5_planned_training_complete_final_evaluation_pending
 phase: phase5_ce_reference_distillation
 decision: NEW_USER_AUTHORIZATION_PHASE5_20261125
 training_authorized: true
@@ -41,21 +41,29 @@ phase5:
   bootstrap_protocol_commit: 00135a2
   free_gpus_initial: [0, 3]
   other_project_gpus: [1, 2]
-  formal_endpoints_completed: 25
-  full_endpoint_snapshot_scope: eleven_legacy_seed42_full_pilots_plus_fourteen_modern_full_continuations_dev_only
+  formal_endpoints_completed: 34
+  full_endpoint_snapshot_scope: prior_25_plus_six_WT2_confirmations_and_three_modern_controls_dev_only
   completed_short_screens: 52
   parallel_protocol_commit: eaefd1527bb1939bb1631dbf4494f0ac5ffd1534
   parallel_protocol: research/experiments/phase5_ce_reference_distillation/PARALLEL_COMPLETION_PROTOCOL.json
   modern_primary_training_complete: true
+  all_planned_training_complete: true
+  modern_priority_controls_complete: true
+  WT2_seed_confirmations_complete: true
+  independent_CE_reference_necessity: not_established_single_seed_current_reference_gap_0_000396822
+  completed_allocation_count: 115
+  completed_training_resource_summary_count: 112
+  historical_failed_allocation_count: 1
+  remaining_gpu_hours_to_ceiling: 91.900428
   modern_test_evaluation_complete: false
   modern_A_vs_CE_dev_gain_mean: 0.005998874793786173
   modern_A_vs_CE_dev_gain_sample_SD: 0.0002045500314352517
   modern_full_student_warning: CLIP_SATURATION_WARNING
   completed_TinyStories_smokes: [CE_8_updates, KD_8_updates, A_8_updates]
   scientific_tests_passed: 10
-  actual_completed_failed_gpu_hours_snapshot: 123.111659
-  cost_snapshot_excludes_current_active_allocations: true
-  resource_status: four_GPU_parallel_WT2_confirmations_then_modern_current_mean_permuted_controls
+  actual_completed_failed_gpu_hours_snapshot: 138.099572
+  cost_snapshot_excludes_current_active_allocations: false
+  resource_status: all_phase5_training_queues_exited_no_running_allocations
   completed_Qwen_resource_smokes: [CE_8_updates, KD_8_updates, A_8_updates, teacher_LoRA_8_updates]
   modern_continuation_targets: 1000000
   modern_protocol_commit: 0c449abfa0497db98e1fe1a8223d80c19a1933dc
@@ -66,7 +74,7 @@ phase5:
   resource_monitor_server: 10.42.0.197
   draft: 论文投稿/manuscript_v3/main.tex
   draft_status: incomplete_five_pages_compiled_visually_checked_not_submission_ready
-  next_action: complete_parallel_controls_then_lock_test_checkpoints_evaluate_analyze_and_reconstruct_v3
+  next_action: lock_selected_checkpoint_hashes_evaluate_test_NLL_ROUGE_L_then_reconstruct_v3
 current_baselines:
   teacher_ptb_ppl: 50.1125
   student_quality_ptb_ppl: 51.8431
