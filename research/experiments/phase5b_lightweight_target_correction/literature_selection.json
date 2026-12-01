@@ -1,0 +1,25 @@
+{
+  "method": "atkd",
+  "lam": 0.25,
+  "temperature": 1,
+  "rule": "minimum final 250k-target dev NLL, ties lambda then method",
+  "screens": [
+    {
+      "name": "screen_atkd_l0.25",
+      "final_dev_nll": 0.5794960588315999
+    },
+    {
+      "name": "screen_atkd_l1.0",
+      "final_dev_nll": 0.5926140480111245
+    },
+    {
+      "name": "screen_todi_l0.25",
+      "final_dev_nll": 0.5972993851766886
+    },
+    {
+      "name": "screen_todi_l1.0",
+      "final_dev_nll": 0.6301343224820656
+    }
+  ],
+  "test_access": false
+}

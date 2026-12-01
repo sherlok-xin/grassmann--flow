@@ -1,0 +1,15 @@
+{
+  "complete": true,
+  "test_complete": false,
+  "teacher_extension": {
+    "required_remaining_reservation": 19.399999999999995,
+    "available_gpu_hours": 19.960723832391924,
+    "status": "TEACHER_AND_PAIRED_STUDENTS_COMPLETE",
+    "test_access": false,
+    "initial_dev_nll": 0.6777786629916712,
+    "selected_dev_nll": 0.6405476633004226,
+    "selected_step": 2942,
+    "teacher_still_weaker_than_CE": true
+  },
+  "remaining_gpu_hours": 13.065816608507493
+}

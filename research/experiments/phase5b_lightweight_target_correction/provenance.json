@@ -1,0 +1,815 @@
+{
+  "baseline_commit": "cdb90fbf266af296e505b3d1ec47f625f5d79f9b",
+  "lock": {
+    "checkpoints": {
+      "qwen_s42_full_ce/best.pt": "64af573e2ed10972679332ec78c686528a616a51bbe386165a7ce8fc6d78bf8f",
+      "qwen_s42_full_kd/best.pt": "7cd86824e84e4554f7d5c4a0c10f06b62e1171823394f5c55cf81e58fb004fce",
+      "qwen_s42_full_reference/best.pt": "766324fc53a2e196686b58b7bb10c4fcf8d821f82cf74a8da0b70a3f5ac07408",
+      "current_s42/best.pt": "e8ef4ff03c728264c1cd7e1b988b0aaf97134421f16ecfa7a9ad26b2f1c6c124",
+      "literature_s42/best.pt": "f562502878172dbff71e1f8e6b14f6aa0b820115f13bb6fb9d6d638c9d5a7b66",
+      "qwen_s123_full_ce/best.pt": "0cf1e1ca8a595b4b3674977a6353ab648996ff3aa66cef2752db7f024ac18b69",
+      "qwen_s123_full_kd/best.pt": "c9321af259068525512543eee78230f590b37a4e4da22cc990cfb95baa3b77b7",
+      "qwen_s123_full_reference/best.pt": "9d20f354a89ec62618e95d5c8000f395428b9fea0e10d2c4efc384bfe2bbf564",
+      "current_s123/best.pt": "c23bfd6ab6df6d28eb73b299fb6463e8149da51a8fe19e9016ff75b42693e31a",
+      "literature_s123/best.pt": "2a6efd05dbda835688bbf3777a5f8615013311e09cc8e10efec10970b6ffe46d",
+      "qwen_s456_full_ce/best.pt": "e393f8070f1e82b176a3fa3cd0d7aa3a5aa0f945e518d2da79d98117a62d6dd9",
+      "qwen_s456_full_kd/best.pt": "54a9fc71e645e1f8ceb0d79b0f0a63e1e5fc1fa0db8553fd3cb56b739b71a5fe",
+      "qwen_s456_full_reference/best.pt": "087e47c71ef94ecdb18c1c070ffd7b7e913710e134260257e02809e91940d082",
+      "current_s456/best.pt": "576cfaeec653b19945367782116006a8b6665db10220231032e3167444445275",
+      "literature_s456/best.pt": "fff264d1c8f834d248736a5f017c460a0c6aea0c3854cfc2cbd3f04286bc5757",
+      "weighted_ce_s42/best.pt": "cf8d58a0442624dffc77e86ea1eb1392f33f35a33b9f0b5d1fe1e99db1766927",
+      "adapted_teacher_kd_s42/best.pt": "3e868904fd00f9a0608bd537d38c2d23aed3417ad4760dae270737a5dd346a46",
+      "adapted_teacher_current_s42/best.pt": "5a8e2e16ac33e9567c9e4446221af698ac47e40b428e41404829f01e29b770c4"
+    },
+    "sources": {
+      "qwen_s42_full_ce": "outputs/phase5/modern_runs/qwen_s42_full_ce",
+      "qwen_s42_full_kd": "outputs/phase5/modern_runs/qwen_s42_full_kd",
+      "qwen_s42_full_reference": "outputs/phase5/modern_runs/qwen_s42_full_reference",
+      "current_s42": "outputs/phase5b/modern_runs/current_s42",
+      "literature_s42": "outputs/phase5b/modern_runs/literature_s42",
+      "qwen_s123_full_ce": "outputs/phase5/modern_runs/qwen_s123_full_ce",
+      "qwen_s123_full_kd": "outputs/phase5/modern_runs/qwen_s123_full_kd",
+      "qwen_s123_full_reference": "outputs/phase5/modern_runs/qwen_s123_full_reference",
+      "current_s123": "outputs/phase5b/modern_runs/current_s123",
+      "literature_s123": "outputs/phase5b/modern_runs/literature_s123",
+      "qwen_s456_full_ce": "outputs/phase5/modern_runs/qwen_s456_full_ce",
+      "qwen_s456_full_kd": "outputs/phase5/modern_runs/qwen_s456_full_kd",
+      "qwen_s456_full_reference": "outputs/phase5/modern_runs/qwen_s456_full_reference",
+      "current_s456": "outputs/phase5b/modern_runs/current_s456",
+      "literature_s456": "outputs/phase5b/modern_runs/literature_s456",
+      "weighted_ce_s42": "outputs/phase5b/modern_runs/weighted_ce_s42",
+      "adapted_teacher_kd_s42": "outputs/phase5b/modern_runs/adapted_teacher_kd_s42",
+      "adapted_teacher_current_s42": "outputs/phase5b/modern_runs/adapted_teacher_current_s42"
+    },
+    "endpoints": [
+      {
+        "name": "qwen_s42_full_ce",
+        "method": "ce",
+        "seed": 42,
+        "selected_dev_nll": 0.5436547581789907,
+        "selected_step": 2942
+      },
+      {
+        "name": "qwen_s42_full_kd",
+        "method": "kd",
+        "seed": 42,
+        "selected_dev_nll": 0.5440975989965295,
+        "selected_step": 2942
+      },
+      {
+        "name": "qwen_s42_full_reference",
+        "method": "A",
+        "seed": 42,
+        "selected_dev_nll": 0.5374214493460718,
+        "selected_step": 2942
+      },
+      {
+        "name": "current_s42",
+        "method": "current",
+        "seed": 42,
+        "selected_dev_nll": 0.5377670187143542,
+        "selected_step": 2942
+      },
+      {
+        "name": "literature_s42",
+        "method": "literature",
+        "seed": 42,
+        "selected_dev_nll": 0.5412524642643084,
+        "selected_step": 2942
+      },
+      {
+        "name": "qwen_s123_full_ce",
+        "method": "ce",
+        "seed": 123,
+        "selected_dev_nll": 0.5428223942287639,
+        "selected_step": 2944
+      },
+      {
+        "name": "qwen_s123_full_kd",
+        "method": "kd",
+        "seed": 123,
+        "selected_dev_nll": 0.5434595812348468,
+        "selected_step": 2944
+      },
+      {
+        "name": "qwen_s123_full_reference",
+        "method": "A",
+        "seed": 123,
+        "selected_dev_nll": 0.5369656608669167,
+        "selected_step": 2944
+      },
+      {
+        "name": "current_s123",
+        "method": "current",
+        "seed": 123,
+        "selected_dev_nll": 0.5373772626273812,
+        "selected_step": 2944
+      },
+      {
+        "name": "literature_s123",
+        "method": "literature",
+        "seed": 123,
+        "selected_dev_nll": 0.540398761965782,
+        "selected_step": 2944
+      },
+      {
+        "name": "qwen_s456_full_ce",
+        "method": "ce",
+        "seed": 456,
+        "selected_dev_nll": 0.542246713169077,
+        "selected_step": 2947
+      },
+      {
+        "name": "qwen_s456_full_kd",
+        "method": "kd",
+        "seed": 456,
+        "selected_dev_nll": 0.5428983834044946,
+        "selected_step": 2947
+      },
+      {
+        "name": "qwen_s456_full_reference",
+        "method": "A",
+        "seed": 456,
+        "selected_dev_nll": 0.5363401309824846,
+        "selected_step": 2947
+      },
+      {
+        "name": "current_s456",
+        "method": "current",
+        "seed": 456,
+        "selected_dev_nll": 0.5366967183371276,
+        "selected_step": 2947
+      },
+      {
+        "name": "literature_s456",
+        "method": "literature",
+        "seed": 456,
+        "selected_dev_nll": 0.5401428019004425,
+        "selected_step": 2947
+      },
+      {
+        "name": "weighted_ce_s42",
+        "method": "weighted_ce",
+        "seed": 42,
+        "selected_dev_nll": 0.5464380937896058,
+        "selected_step": 2942
+      },
+      {
+        "name": "adapted_teacher_kd_s42",
+        "method": "kd_adapted",
+        "seed": 42,
+        "selected_dev_nll": 0.5449763215761069,
+        "selected_step": 2942
+      },
+      {
+        "name": "adapted_teacher_current_s42",
+        "method": "current_adapted",
+        "seed": 42,
+        "selected_dev_nll": 0.5367450037222696,
+        "selected_step": 2942
+      }
+    ],
+    "selection_complete": true,
+    "protocol_sha256": "edb25eb41a8440fca8e9114282e8c6574cc84933acd28a1feaf3e66c85f3ee00",
+    "test_access_before_lock": false,
+    "created_unix": 1796085078.8509698
+  },
+  "ledger": {
+    "ceiling": 40.0,
+    "evaluation_reserve": 5.0,
+    "runs": {
+      "audit_old_current8": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 12640,
+        "started_unix": 1796038252.5228972,
+        "gpu_hours": 0.04213175315384029,
+        "finished_unix": 1796038404.1957757,
+        "error": null
+      },
+      "audit_fast_current8": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 12834,
+        "started_unix": 1796038411.3254037,
+        "gpu_hours": 0.041038243214780876,
+        "finished_unix": 1796038559.061193,
+        "error": null
+      },
+      "cost_ce16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 12945,
+        "started_unix": 1796038707.5878088,
+        "gpu_hours": 0.022056054968335147,
+        "finished_unix": 1796038786.9884534,
+        "error": null
+      },
+      "cost_A16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13028,
+        "started_unix": 1796038792.6907349,
+        "gpu_hours": 0.024257358846435737,
+        "finished_unix": 1796038880.0161812,
+        "error": null
+      },
+      "probe_qwen_s42_full_ce_best": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 1,
+        "pid": 13132,
+        "started_unix": 1796038877.7898412,
+        "gpu_hours": 0.005644579439475718,
+        "finished_unix": 1796038898.1090589,
+        "error": null
+      },
+      "cost_current16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13213,
+        "started_unix": 1796038885.479601,
+        "gpu_hours": 0.02295190762922478,
+        "finished_unix": 1796038968.105436,
+        "error": null
+      },
+      "cost_old_current16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13296,
+        "started_unix": 1796038974.8821762,
+        "gpu_hours": 0.023481562760296382,
+        "finished_unix": 1796039059.414407,
+        "error": null
+      },
+      "smoke_atkd16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13379,
+        "started_unix": 1796039065.1438227,
+        "gpu_hours": 0.026720891389219712,
+        "finished_unix": 1796039161.3378386,
+        "error": null
+      },
+      "smoke_todi16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13462,
+        "started_unix": 1796039170.931347,
+        "gpu_hours": 0.02314326065605403,
+        "finished_unix": 1796039254.246051,
+        "error": null
+      },
+      "smoke_weighted_ce16": {
+        "status": "COMPLETE",
+        "reservation": 0.35,
+        "gpu": 0,
+        "pid": 13589,
+        "started_unix": 1796039261.2440603,
+        "gpu_hours": 0.020959017009396726,
+        "finished_unix": 1796039336.695511,
+        "error": null
+      },
+      "logging_audit_cpu8": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 13675,
+        "started_unix": 1796039345.8027744,
+        "gpu_hours": 0.04656609888330826,
+        "finished_unix": 1796039513.4391093,
+        "error": null
+      },
+      "logging_audit_cuda8": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 13783,
+        "started_unix": 1796039520.7087936,
+        "gpu_hours": 0.039170949805346834,
+        "finished_unix": 1796039661.7226963,
+        "error": null
+      },
+      "cost_gpu_ce16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 13866,
+        "started_unix": 1796039668.520746,
+        "gpu_hours": 0.012710334635857079,
+        "finished_unix": 1796039714.2765307,
+        "error": null
+      },
+      "cost_gpu_A16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 13949,
+        "started_unix": 1796039719.575084,
+        "gpu_hours": 0.016160646601994004,
+        "finished_unix": 1796039777.7516296,
+        "error": null
+      },
+      "cost_gpu_current16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 14032,
+        "started_unix": 1796039783.3253934,
+        "gpu_hours": 0.01616812908711533,
+        "finished_unix": 1796039841.5290964,
+        "error": null
+      },
+      "cost_gpu_old_current16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 14115,
+        "started_unix": 1796039847.0936983,
+        "gpu_hours": 0.017271399531746282,
+        "finished_unix": 1796039909.2694488,
+        "error": null
+      },
+      "smoke_gpu_atkd16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 14224,
+        "started_unix": 1796039915.8145616,
+        "gpu_hours": 0.0167178018076811,
+        "finished_unix": 1796039975.997476,
+        "error": null
+      },
+      "smoke_gpu_todi16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 14307,
+        "started_unix": 1796039981.6685376,
+        "gpu_hours": 0.01445294117464477,
+        "finished_unix": 1796040033.6979835,
+        "error": null
+      },
+      "smoke_gpu_weighted_ce16": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 14390,
+        "started_unix": 1796040039.027956,
+        "gpu_hours": 0.014139997088350356,
+        "finished_unix": 1796040089.9304743,
+        "error": null
+      },
+      "screen_atkd_l0.25": {
+        "status": "COMPLETE",
+        "reservation": 1.7,
+        "gpu": 1,
+        "pid": 14474,
+        "started_unix": 1796040097.6845286,
+        "gpu_hours": 0.7706390274371693,
+        "finished_unix": 1796042871.9841595,
+        "error": null
+      },
+      "screen_atkd_l1.0": {
+        "status": "COMPLETE",
+        "reservation": 1.7,
+        "gpu": 2,
+        "pid": 14480,
+        "started_unix": 1796040099.0673223,
+        "gpu_hours": 0.7423552935038848,
+        "finished_unix": 1796042771.5453959,
+        "error": null
+      },
+      "screen_todi_l0.25": {
+        "status": "COMPLETE",
+        "reservation": 1.7,
+        "gpu": 0,
+        "pid": 14639,
+        "started_unix": 1796040131.2128372,
+        "gpu_hours": 0.6765440564352967,
+        "finished_unix": 1796042566.7700555,
+        "error": null
+      },
+      "screen_todi_l1.0": {
+        "status": "COMPLETE",
+        "reservation": 1.7,
+        "gpu": 0,
+        "pid": 14828,
+        "started_unix": 1796042601.0958776,
+        "gpu_hours": 0.7042017271982817,
+        "finished_unix": 1796045136.221474,
+        "error": null
+      },
+      "current_s42": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 2,
+        "pid": 14916,
+        "started_unix": 1796042784.084492,
+        "gpu_hours": 2.0856847248401027,
+        "finished_unix": 1796050292.5486712,
+        "error": null
+      },
+      "current_s123": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 1,
+        "pid": 15004,
+        "started_unix": 1796042906.6052122,
+        "gpu_hours": 2.1432194639857496,
+        "finished_unix": 1796050622.1945384,
+        "error": null
+      },
+      "current_s456": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 0,
+        "pid": 15164,
+        "started_unix": 1796045163.244904,
+        "gpu_hours": 2.2390301767083454,
+        "finished_unix": 1796053223.7514002,
+        "error": null
+      },
+      "weighted_ce_s42": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 2,
+        "pid": 15422,
+        "started_unix": 1796050305.6807575,
+        "gpu_hours": 2.1236128621600154,
+        "finished_unix": 1796057950.6859424,
+        "error": null
+      },
+      "literature_s42": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 0,
+        "pid": 15510,
+        "started_unix": 1796057960.1906962,
+        "gpu_hours": 2.6316615786033477,
+        "finished_unix": 1796067434.1715767,
+        "error": null
+      },
+      "literature_s123": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 1,
+        "pid": 15516,
+        "started_unix": 1796057960.444722,
+        "gpu_hours": 2.57876380170993,
+        "finished_unix": 1796067243.992936,
+        "error": null
+      },
+      "literature_s456": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 2,
+        "pid": 15525,
+        "started_unix": 1796057962.8552127,
+        "gpu_hours": 2.697820527342847,
+        "finished_unix": 1796067675.0080743,
+        "error": null
+      },
+      "smoke_teacher_continuation8": {
+        "status": "COMPLETE",
+        "reservation": 0.4,
+        "gpu": 0,
+        "pid": 15764,
+        "started_unix": 1796067690.2383862,
+        "gpu_hours": 0.007615558688089045,
+        "finished_unix": 1796067717.6535428,
+        "error": null
+      },
+      "teacher_continuation_s42": {
+        "status": "COMPLETE",
+        "reservation": 3.2,
+        "gpu": 0,
+        "pid": 15848,
+        "started_unix": 1796067750.880709,
+        "gpu_hours": 2.436045191610465,
+        "finished_unix": 1796076521.1726594,
+        "error": null
+      },
+      "adapted_teacher_kd_s42": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 0,
+        "pid": 15938,
+        "started_unix": 1796076546.0960124,
+        "gpu_hours": 2.285761356606381,
+        "finished_unix": 1796084774.8348305,
+        "error": null
+      },
+      "adapted_teacher_current_s42": {
+        "status": "COMPLETE",
+        "reservation": 4.8,
+        "gpu": 1,
+        "pid": 15944,
+        "started_unix": 1796076546.3636224,
+        "gpu_hours": 2.1654851169794953,
+        "finished_unix": 1796084342.1090083,
+        "error": null
+      },
+      "eval_qwen_s42_full_ce_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 16109,
+        "started_unix": 1796085090.9766912,
+        "gpu_hours": 0.20458369369916102,
+        "finished_unix": 1796085827.477201,
+        "error": null
+      },
+      "eval_qwen_s42_full_kd_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 16113,
+        "started_unix": 1796085091.2671084,
+        "gpu_hours": 0.2011307345388923,
+        "finished_unix": 1796085815.3357837,
+        "error": null
+      },
+      "eval_qwen_s42_full_reference_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 16117,
+        "started_unix": 1796085092.938332,
+        "gpu_hours": 0.19377714505445004,
+        "finished_unix": 1796085790.534514,
+        "error": null
+      },
+      "eval_current_s42_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 16376,
+        "started_unix": 1796085817.8085058,
+        "gpu_hours": 0.1960155315833011,
+        "finished_unix": 1796086523.4619837,
+        "error": null
+      },
+      "eval_literature_s42_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 16458,
+        "started_unix": 1796085848.5230591,
+        "gpu_hours": 0.20210068564473962,
+        "finished_unix": 1796086576.0843973,
+        "error": null
+      },
+      "eval_qwen_s123_full_ce_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 16462,
+        "started_unix": 1796085849.941934,
+        "gpu_hours": 0.2011475151491403,
+        "finished_unix": 1796086574.0714757,
+        "error": null
+      },
+      "eval_qwen_s123_full_kd_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 16645,
+        "started_unix": 1796086545.1370409,
+        "gpu_hours": 0.19169676726218313,
+        "finished_unix": 1796087235.2435374,
+        "error": null
+      },
+      "eval_qwen_s123_full_reference_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 16728,
+        "started_unix": 1796086606.2132134,
+        "gpu_hours": 0.20375126191505438,
+        "finished_unix": 1796087339.7169166,
+        "error": null
+      },
+      "eval_current_s123_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 16732,
+        "started_unix": 1796086607.3012354,
+        "gpu_hours": 0.19923992441255703,
+        "finished_unix": 1796087324.5637093,
+        "error": null
+      },
+      "eval_literature_s123_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 16912,
+        "started_unix": 1796087272.2658834,
+        "gpu_hours": 0.25207295573394123,
+        "finished_unix": 1796088179.7276337,
+        "error": null
+      },
+      "eval_qwen_s456_full_ce_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 16996,
+        "started_unix": 1796087364.6291413,
+        "gpu_hours": 0.19862755143174177,
+        "finished_unix": 1796088079.6874812,
+        "error": null
+      },
+      "eval_qwen_s456_full_kd_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 17000,
+        "started_unix": 1796087364.7946925,
+        "gpu_hours": 0.19630395682088825,
+        "finished_unix": 1796088071.4877014,
+        "error": null
+      },
+      "eval_qwen_s456_full_reference_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 17182,
+        "started_unix": 1796088090.621553,
+        "gpu_hours": 0.20334958460634678,
+        "finished_unix": 1796088822.6787846,
+        "error": null
+      },
+      "eval_current_s456_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 17264,
+        "started_unix": 1796088120.0215821,
+        "gpu_hours": 0.1998185954711193,
+        "finished_unix": 1796088839.3677032,
+        "error": null
+      },
+      "eval_literature_s456_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 17348,
+        "started_unix": 1796088213.823024,
+        "gpu_hours": 0.19347204887812647,
+        "finished_unix": 1796088910.3215814,
+        "error": null
+      },
+      "eval_weighted_ce_s42_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 1,
+        "pid": 17450,
+        "started_unix": 1796088847.7650406,
+        "gpu_hours": 0.20372608212223794,
+        "finished_unix": 1796089581.1777306,
+        "error": null
+      },
+      "eval_adapted_teacher_kd_s42_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 0,
+        "pid": 17532,
+        "started_unix": 1796088877.4121351,
+        "gpu_hours": 0.24985126544488595,
+        "finished_unix": 1796089776.8757432,
+        "error": null
+      },
+      "eval_adapted_teacher_current_s42_best": {
+        "status": "COMPLETE",
+        "reservation": 0.6,
+        "gpu": 2,
+        "pid": 17615,
+        "started_unix": 1796088940.2703042,
+        "gpu_hours": 0.1985484435392492,
+        "finished_unix": 1796089655.0439534,
+        "error": null
+      }
+    },
+    "reserve_revision": "dev-only throughput probe before formal training, PROTOCOL.json"
+  },
+  "old_evidence_modified": false,
+  "source_configurations": [
+    {
+      "run": "qwen_s42_full_ce",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "qwen_s42_full_kd",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "qwen_s42_full_reference",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "current_s42",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "literature_s42",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "qwen_s123_full_ce",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a5b3bb660df4afe5458babf4130ae0c4b603dda5b7ae0712936ac78624ffa02f"
+    },
+    {
+      "run": "qwen_s123_full_kd",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a5b3bb660df4afe5458babf4130ae0c4b603dda5b7ae0712936ac78624ffa02f"
+    },
+    {
+      "run": "qwen_s123_full_reference",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a5b3bb660df4afe5458babf4130ae0c4b603dda5b7ae0712936ac78624ffa02f"
+    },
+    {
+      "run": "current_s123",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "a5b3bb660df4afe5458babf4130ae0c4b603dda5b7ae0712936ac78624ffa02f"
+    },
+    {
+      "run": "literature_s123",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "a5b3bb660df4afe5458babf4130ae0c4b603dda5b7ae0712936ac78624ffa02f"
+    },
+    {
+      "run": "qwen_s456_full_ce",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a4e2cb5bf946321ee048213b317540a5e0ff007ed473e3066d75a3e9b8617e12"
+    },
+    {
+      "run": "qwen_s456_full_kd",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a4e2cb5bf946321ee048213b317540a5e0ff007ed473e3066d75a3e9b8617e12"
+    },
+    {
+      "run": "qwen_s456_full_reference",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "S0_sha256": "a4e2cb5bf946321ee048213b317540a5e0ff007ed473e3066d75a3e9b8617e12"
+    },
+    {
+      "run": "current_s456",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "a4e2cb5bf946321ee048213b317540a5e0ff007ed473e3066d75a3e9b8617e12"
+    },
+    {
+      "run": "literature_s456",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "a4e2cb5bf946321ee048213b317540a5e0ff007ed473e3066d75a3e9b8617e12"
+    },
+    {
+      "run": "weighted_ce_s42",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "adapted_teacher_kd_s42",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    },
+    {
+      "run": "adapted_teacher_current_s42",
+      "source_sha256": "63ae42ef7b194d61ddb8822d2818c9493810934eccda5056b3f33f01bfc77579",
+      "core_sha256": "e1e5e3c634267355fb7b50c38f639f8020d2917d7a1e8bb7de1b573f94595e81",
+      "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a"
+    }
+  ]
+}

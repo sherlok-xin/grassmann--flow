@@ -1,87 +1,171 @@
 {
-  "stage": "training",
-  "pending": [
+  "stage": "evaluation",
+  "pending": [],
+  "running": [],
+  "finished": [
     {
-      "name": "screen_todi_l1.0",
-      "mode": "todi",
+      "name": "qwen_s42_full_reference",
+      "method": "A",
       "seed": 42,
-      "lam": 1.0,
-      "targets": 250000
+      "selected_dev_nll": 0.5374214493460718,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s42_full_reference_best"
+    },
+    {
+      "name": "qwen_s42_full_ce",
+      "method": "ce",
+      "seed": 42,
+      "selected_dev_nll": 0.5436547581789907,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s42_full_ce_best"
+    },
+    {
+      "name": "qwen_s42_full_kd",
+      "method": "kd",
+      "seed": 42,
+      "selected_dev_nll": 0.5440975989965295,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s42_full_kd_best"
     },
     {
       "name": "current_s42",
-      "mode": "current",
+      "method": "current",
       "seed": 42,
-      "lam": 1.0,
-      "targets": 1000000
+      "selected_dev_nll": 0.5377670187143542,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_current_s42_best"
+    },
+    {
+      "name": "literature_s42",
+      "method": "literature",
+      "seed": 42,
+      "selected_dev_nll": 0.5412524642643084,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_literature_s42_best"
+    },
+    {
+      "name": "qwen_s123_full_ce",
+      "method": "ce",
+      "seed": 123,
+      "selected_dev_nll": 0.5428223942287639,
+      "selected_step": 2944,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s123_full_ce_best"
+    },
+    {
+      "name": "qwen_s123_full_kd",
+      "method": "kd",
+      "seed": 123,
+      "selected_dev_nll": 0.5434595812348468,
+      "selected_step": 2944,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s123_full_kd_best"
+    },
+    {
+      "name": "qwen_s123_full_reference",
+      "method": "A",
+      "seed": 123,
+      "selected_dev_nll": 0.5369656608669167,
+      "selected_step": 2944,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s123_full_reference_best"
     },
     {
       "name": "current_s123",
-      "mode": "current",
+      "method": "current",
       "seed": 123,
-      "lam": 1.0,
-      "targets": 1000000
+      "selected_dev_nll": 0.5373772626273812,
+      "selected_step": 2944,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_current_s123_best"
+    },
+    {
+      "name": "qwen_s456_full_kd",
+      "method": "kd",
+      "seed": 456,
+      "selected_dev_nll": 0.5428983834044946,
+      "selected_step": 2947,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s456_full_kd_best"
+    },
+    {
+      "name": "qwen_s456_full_ce",
+      "method": "ce",
+      "seed": 456,
+      "selected_dev_nll": 0.542246713169077,
+      "selected_step": 2947,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s456_full_ce_best"
+    },
+    {
+      "name": "literature_s123",
+      "method": "literature",
+      "seed": 123,
+      "selected_dev_nll": 0.540398761965782,
+      "selected_step": 2944,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_literature_s123_best"
+    },
+    {
+      "name": "qwen_s456_full_reference",
+      "method": "A",
+      "seed": 456,
+      "selected_dev_nll": 0.5363401309824846,
+      "selected_step": 2947,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_qwen_s456_full_reference_best"
     },
     {
       "name": "current_s456",
-      "mode": "current",
+      "method": "current",
       "seed": 456,
-      "lam": 1.0,
-      "targets": 1000000
+      "selected_dev_nll": 0.5366967183371276,
+      "selected_step": 2947,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_current_s456_best"
+    },
+    {
+      "name": "literature_s456",
+      "method": "literature",
+      "seed": 456,
+      "selected_dev_nll": 0.5401428019004425,
+      "selected_step": 2947,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_literature_s456_best"
     },
     {
       "name": "weighted_ce_s42",
-      "mode": "weighted_ce",
+      "method": "weighted_ce",
       "seed": 42,
-      "lam": 1.0,
-      "targets": 1000000
-    }
-  ],
-  "running": [
-    {
-      "gpu": 1,
-      "pid": 14474,
-      "job": {
-        "name": "screen_atkd_l0.25",
-        "mode": "atkd",
-        "seed": 42,
-        "lam": 0.25,
-        "targets": 250000,
-        "_reservation": 1.7,
-        "_ledger_name": "screen_atkd_l0.25"
-      },
-      "started": 1796040092.9582329
+      "selected_dev_nll": 0.5464380937896058,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_weighted_ce_s42_best"
     },
     {
-      "gpu": 2,
-      "pid": 14480,
-      "job": {
-        "name": "screen_atkd_l1.0",
-        "mode": "atkd",
-        "seed": 42,
-        "lam": 1.0,
-        "targets": 250000,
-        "_reservation": 1.7,
-        "_ledger_name": "screen_atkd_l1.0"
-      },
-      "started": 1796040094.962275
+      "name": "adapted_teacher_current_s42",
+      "method": "current_adapted",
+      "seed": 42,
+      "selected_dev_nll": 0.5367450037222696,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_adapted_teacher_current_s42_best"
     },
     {
-      "gpu": 0,
-      "pid": 14639,
-      "job": {
-        "name": "screen_todi_l0.25",
-        "mode": "todi",
-        "seed": 42,
-        "lam": 0.25,
-        "targets": 250000,
-        "_reservation": 1.7,
-        "_ledger_name": "screen_todi_l0.25"
-      },
-      "started": 1796040127.0116823
+      "name": "adapted_teacher_kd_s42",
+      "method": "kd_adapted",
+      "seed": 42,
+      "selected_dev_nll": 0.5449763215761069,
+      "selected_step": 2942,
+      "_reservation": 0.6,
+      "_ledger_name": "eval_adapted_teacher_kd_s42_best"
     }
   ],
-  "finished": [],
-  "budget_remaining_including_reservations": 34.254257072316896,
-  "updated_unix": 1796040249.381284
+  "budget_remaining_including_reservations": 9.376602865199477,
+  "updated_unix": 1796089802.1425457
 }
