@@ -1,0 +1,16 @@
+{
+  "access_date": "2026-12-01",
+  "official_submission_page": "https://icmlc.org/submission.html",
+  "archive_url": "https://icmlc.org/LaTeX.zip",
+  "archive_sha256": "51a9a27a80d02ac45218abc83f465557ae96cc315adaebcaffe60de3fcdc7e9b",
+  "class": "svproc 2016/07/20 v1.3; official linked archive, not inferred from proceedings series",
+  "unchanged_files": {
+    "svproc.cls": "ddfc1f23edfbb51f13bb6a6e427b63c41cc9a965f08a3bc65e83c81ee9ae9560",
+    "aliascnt.sty": "8d17979fd3ca18f4ac7a379d039f47bf63ffe0409d19c5399d6f3611ed50f9d5",
+    "remreset.sty": "d8b2679ec5c20723a4766690cd46b6bc0ffd20a6555205cefc1521ecb65794a4",
+    "spmpsci.bst": "013368de6cc985cad2d30f76e6b2fa275822ccfa1e74751bc9a576812ec2542e"
+  },
+  "homepage_deadline": "2026-12-25",
+  "submission_page_deadline": "2026-11-25",
+  "deadline_conflict": "unresolved; no submission or payment performed"
+}

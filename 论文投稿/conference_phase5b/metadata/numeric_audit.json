@@ -1,0 +1,90 @@
+{
+  "status": "PASS",
+  "rows": 18,
+  "source_hashes_verified": true,
+  "all_gain_formulas_verified": true,
+  "all_three_seed_mean_and_sample_sd_verified": true,
+  "aggregate": [
+    {
+      "method": "ce",
+      "test_nll_mean": 0.541623366519464,
+      "test_nll_sd": 0.0014257828159992276,
+      "test_gain_vs_ce_mean": 0.0,
+      "test_gain_vs_ce_sd": 0.0,
+      "rougeL_mean": 0.645352136136101,
+      "rougeL_sd": 0.0045007987553042075,
+      "rougeL_gain_vs_ce_mean": 0.0,
+      "rougeL_gain_vs_ce_sd": 0.0,
+      "original_training_gpu_hours_mean": 3.0377285372803886,
+      "original_training_gpu_hours_sd": 0.1555056331764126,
+      "one_use_training_gpu_hours_including_reference_mean": 3.0377285372803886,
+      "one_use_training_gpu_hours_including_reference_sd": 0.1555056331764126
+    },
+    {
+      "method": "kd",
+      "test_nll_mean": 0.5422816448759963,
+      "test_nll_sd": 0.001466714542574252,
+      "test_gain_vs_ce_mean": -0.0006582783565323899,
+      "test_gain_vs_ce_sd": 6.199406335961992e-05,
+      "rougeL_mean": 0.6467098977965586,
+      "rougeL_sd": 0.002532826662461603,
+      "rougeL_gain_vs_ce_mean": 0.001357761660457646,
+      "rougeL_gain_vs_ce_sd": 0.0027741823354550904,
+      "original_training_gpu_hours_mean": 3.3802089116312737,
+      "original_training_gpu_hours_sd": 0.0853629527512143,
+      "one_use_training_gpu_hours_including_reference_mean": 3.3802089116312737,
+      "one_use_training_gpu_hours_including_reference_sd": 0.0853629527512143
+    },
+    {
+      "method": "A",
+      "test_nll_mean": 0.5359800146883379,
+      "test_nll_sd": 0.0016493838015892333,
+      "test_gain_vs_ce_mean": 0.005643351831126002,
+      "test_gain_vs_ce_sd": 0.00025321482847093235,
+      "rougeL_mean": 0.64906900307317,
+      "rougeL_sd": 0.000505263499720239,
+      "rougeL_gain_vs_ce_mean": 0.003716866937069,
+      "rougeL_gain_vs_ce_sd": 0.004367199067327852,
+      "original_training_gpu_hours_mean": 3.4797366860460626,
+      "original_training_gpu_hours_sd": 0.046389100510885836,
+      "one_use_training_gpu_hours_including_reference_mean": 6.517465223326451,
+      "one_use_training_gpu_hours_including_reference_sd": 0.15806964960749562
+    },
+    {
+      "method": "current",
+      "test_nll_mean": 0.5364278571102475,
+      "test_nll_sd": 0.001674766253885711,
+      "test_gain_vs_ce_mean": 0.005195509409216388,
+      "test_gain_vs_ce_sd": 0.00025315313492807505,
+      "rougeL_mean": 0.6510451557962036,
+      "rougeL_sd": 0.00152277194381339,
+      "rougeL_gain_vs_ce_mean": 0.005693019660102642,
+      "rougeL_gain_vs_ce_sd": 0.004086243851593328,
+      "original_training_gpu_hours_mean": 2.1480353278625772,
+      "original_training_gpu_hours_sd": 0.07748577359842136,
+      "one_use_training_gpu_hours_including_reference_mean": 2.1480353278625772,
+      "one_use_training_gpu_hours_including_reference_sd": 0.07748577359842136
+    },
+    {
+      "method": "literature",
+      "test_nll_mean": 0.53969775360856,
+      "test_nll_sd": 0.0017108654276803998,
+      "test_gain_vs_ce_mean": 0.0019256129109039104,
+      "test_gain_vs_ce_sd": 0.0003562006319145404,
+      "rougeL_mean": 0.6502570884502469,
+      "rougeL_sd": 0.0018255553329154148,
+      "rougeL_gain_vs_ce_mean": 0.004904952314145894,
+      "rougeL_gain_vs_ce_sd": 0.0031206929282178255,
+      "original_training_gpu_hours_mean": 2.6281670712875806,
+      "original_training_gpu_hours_sd": 0.05958245125491878,
+      "one_use_training_gpu_hours_including_reference_mean": 2.6281670712875806,
+      "one_use_training_gpu_hours_including_reference_sd": 0.05958245125491878
+    }
+  ],
+  "cost_current_over_A_plus_reference": 0.561504606237015,
+  "figures": {
+    "test_nll_pairs.pdf": "paired_current_comparisons.csv",
+    "rouge_uncertainty.pdf": "paired_document_bootstrap.csv",
+    "training_cost.pdf": "cost_same_gpu.csv"
+  }
+}

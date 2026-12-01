@@ -1,0 +1,14 @@
+{
+  "date": "2026-12-01",
+  "pdf_sha256": "2716016c39dfb78c05988ad5c0a7929146a541c671e6f7c896d76412b673c425",
+  "pages": 14,
+  "tables": 8,
+  "figures": 3,
+  "equations": 7,
+  "references": 12,
+  "tex_warnings": [],
+  "raster_images_in_document": 0,
+  "all_source_csv_and_metadata_hashes_still_match": true,
+  "pdf_bytes": 399283,
+  "pinned_dataset_card_sha256": "8bdc71dea7688d0b57e7eeb463f468641b460e5e512b2c57f8b45a070588b2c7"
+}

@@ -1,0 +1,12 @@
+{
+  "commit": "3f4368f27cb26a8c3509c27bdca6e4adda735445",
+  "source_directory": "research/experiments/phase5b_lightweight_target_correction",
+  "sha256": {
+    "results_multiseed.csv": "06e1f5d9c1b6d3bf80c907bc5d9b722fda58f139000c4bcdc43ca1dc7bf665d4",
+    "results_stats.csv": "8a442119076db06fe8867c9a875d866fdc34f7c01112d14387f0fef485f17b51",
+    "paired_current_comparisons.csv": "5bfd58c7ca4e55730b4e0458c49f9c192e390771e7ff0b971b8baec4fa7868bd",
+    "paired_document_bootstrap.csv": "47c22cd7506ff2a3a79244c7769581315479476ad25bedd466cfa4b5643d999c",
+    "cost_same_gpu.csv": "23aeb85d7afc8275479f6870cd4eb8d40cbda2ba49050805ea8344f760ec579a",
+    "cost_logging_comparison.csv": "f684efcae21838b74ce131dba819ba1b84f59f8dd5f3c8e77803c29fd70a33ed"
+  }
+}

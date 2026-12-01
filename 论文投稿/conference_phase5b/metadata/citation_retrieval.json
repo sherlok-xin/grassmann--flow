@@ -1,0 +1,89 @@
+[
+  {
+    "key": "atkd",
+    "url": "https://aclanthology.org/2024.acl-long.587.bib",
+    "status": 200,
+    "bytes": 745,
+    "preview": "@inproceedings{zhong-etal-2024-revisiting,\n    title = \"Revisiting Knowledge Distillation "
+  },
+  {
+    "key": "todi",
+    "url": "https://aclanthology.org/2025.emnlp-main.409.bib",
+    "status": 200,
+    "bytes": 749,
+    "preview": "@inproceedings{jung-etal-2025-todi,\n    title = \"{T}o{D}i: Token-wise Distillation via Fin"
+  },
+  {
+    "key": "rouge",
+    "url": "https://aclanthology.org/W04-1013.bib",
+    "status": 200,
+    "bytes": 387,
+    "preview": "@inproceedings{lin-2004-rouge,\n    title = \"{ROUGE}: A Package for Automatic Evaluation of"
+  },
+  {
+    "key": "kd",
+    "url": "https://arxiv.org/bibtex/1503.02531",
+    "status": 200,
+    "bytes": 328,
+    "preview": "@misc{hinton2015distillingknowledgeneuralnetwork,\n      title={Distilling the Knowledge in"
+  },
+  {
+    "key": "aekt",
+    "url": "https://arxiv.org/bibtex/2409.01679",
+    "status": 200,
+    "bytes": 329,
+    "preview": "@misc{park2024adaptiveexplicitknowledgetransfer,\n      title={Adaptive Explicit Knowledge "
+  },
+  {
+    "key": "nkd",
+    "url": "https://arxiv.org/bibtex/2208.10139",
+    "status": 200,
+    "bytes": 391,
+    "preview": "@misc{yang2022rethinkingknowledgedistillationcrossentropy,\n      title={Rethinking Knowled"
+  },
+  {
+    "key": "qwen",
+    "url": "https://arxiv.org/bibtex/2505.09388",
+    "status": 200,
+    "bytes": 1129,
+    "preview": "@misc{yang2025qwen3technicalreport,\n      title={Qwen3 Technical Report}, \n      author={A"
+  },
+  {
+    "key": "adamw",
+    "url": "https://arxiv.org/bibtex/1711.05101",
+    "status": 200,
+    "bytes": 310,
+    "preview": "@misc{loshchilov2019decoupledweightdecayregularization,\n      title={Decoupled Weight Deca"
+  },
+  {
+    "key": "lora",
+    "url": "https://arxiv.org/bibtex/2106.09685",
+    "status": 200,
+    "bytes": 401,
+    "preview": "@misc{hu2021loralowrankadaptationlarge,\n      title={LoRA: Low-Rank Adaptation of Large La"
+  },
+  {
+    "key": "wt2",
+    "url": "https://arxiv.org/bibtex/1609.07843",
+    "status": 200,
+    "bytes": 332,
+    "preview": "@misc{merity2016pointersentinelmixturemodels,\n      title={Pointer Sentinel Mixture Models"
+  },
+  {
+    "key": "tinystories",
+    "url": "https://arxiv.org/bibtex/2305.07759",
+    "status": 200,
+    "bytes": 337,
+    "preview": "@misc{eldan2023tinystoriessmalllanguagemodels,\n      title={TinyStories: How Small Can Lan"
+  },
+  {
+    "key": "smoltalk_card",
+    "url": "https://huggingface.co/datasets/HuggingFaceTB/smoltalk2/raw/fc6cc2103c066455aade5d7fbb346039ae36ca5e/README.md",
+    "error": "HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /datasets/HuggingFaceTB/smoltalk2/raw/fc6cc2103c066455aade5d7fbb346039ae36ca5e/README.md (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x781c0efd9b10>, 'Connection to huggingface.co timed out. (connect timeout=40)'))"
+  },
+  {
+    "key": "qwen_card",
+    "url": "https://huggingface.co/Qwen/Qwen3-0.6B-Base/raw/da87bfb608c14b7cf20ba1ce41287e8de496c0cd/README.md",
+    "error": "HTTPSConnectionPool(host='huggingface.co', port=443): Max retries exceeded with url: /Qwen/Qwen3-0.6B-Base/raw/da87bfb608c14b7cf20ba1ce41287e8de496c0cd/README.md (Caused by ConnectTimeoutError(<urllib3.connection.HTTPSConnection object at 0x781c0efd9cf0>, 'Connection to huggingface.co timed out. (connect timeout=40)'))"
+  }
+]

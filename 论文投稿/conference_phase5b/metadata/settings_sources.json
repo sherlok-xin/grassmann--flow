@@ -1,0 +1,22 @@
+{
+  "modern_data.json": {
+    "source": "research/experiments/phase5_ce_reference_distillation/modern_data.json",
+    "sha256": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d"
+  },
+  "literature_selection.json": {
+    "source": "research/experiments/phase5b_lightweight_target_correction/literature_selection.json",
+    "sha256": "2530d4d3c8ed2e03d173885d8a750ac03f84737503a5018ca071968c64783660"
+  },
+  "protocol.json": {
+    "source": "research/experiments/phase5b_lightweight_target_correction/PROTOCOL.json",
+    "sha256": "edb25eb41a8440fca8e9114282e8c6574cc84933acd28a1feaf3e66c85f3ee00"
+  },
+  "modern_dev_selections.json": {
+    "source": "research/experiments/phase5_ce_reference_distillation/modern_dev_selections.json",
+    "sha256": "abe7a8566709d8f5cee1a26a0c4e6db6ce6d01ae66e67e763fbb8a59eca5d43b"
+  },
+  "teacher_extension.json": {
+    "source": "research/experiments/phase5b_lightweight_target_correction/teacher_extension.json",
+    "sha256": "a31f3954d91551f3542746fe336e4e05a12b0914c424d893347ab958209dc2e1"
+  }
+}

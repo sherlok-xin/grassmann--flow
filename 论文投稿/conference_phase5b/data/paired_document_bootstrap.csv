@@ -1,0 +1,14 @@
+seed,comparator,metric,documents,effect,low,high,uncertainty
+42,ce,rougeL_current_minus_comparator,512,0.009342343871784294,0.0024564366100751998,0.015980046619931385,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+123,ce,rougeL_current_minus_comparator,512,0.006458572489978658,0.001032550330908798,0.01208601756764415,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+456,ce,rougeL_current_minus_comparator,512,0.0012781426185449847,-0.005055973013236962,0.007708082688911388,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+42,kd,rougeL_current_minus_comparator,512,0.005172284990371606,-0.00026172619182650585,0.010862506778760678,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+123,kd,rougeL_current_minus_comparator,512,0.00517868014477961,0.0004119589544479726,0.010482513025481805,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+456,kd,rougeL_current_minus_comparator,512,0.0026548088637839144,-0.002495904967194247,0.008001058264216892,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+42,A,rougeL_current_minus_comparator,512,0.0025702739327219046,-0.0009028399729581454,0.006134755199531729,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+123,A,rougeL_current_minus_comparator,512,0.0007948677241541956,-0.003300102799253072,0.004547053387338997,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+456,A,rougeL_current_minus_comparator,512,0.0025633165122248324,-0.0009241334896683202,0.005724304787243494,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+42,literature,rougeL_current_minus_comparator,512,0.0036486990323991433,-0.002639388803593278,0.00926028277452582,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+123,literature,rougeL_current_minus_comparator,512,-0.0010970618746676737,-0.005424168983081873,0.003380000776579059,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+456,literature,rougeL_current_minus_comparator,512,-0.00018743511986106737,-0.005592066860383382,0.005193159835747885,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty
+42,weighted_ce,rougeL_current_minus_comparator,512,0.008552851491739299,0.001322613776292358,0.015721414451536644,paired documents conditional on fixed trained checkpoints; not training-seed uncertainty

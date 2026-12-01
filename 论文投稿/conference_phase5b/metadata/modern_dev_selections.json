@@ -1,0 +1,248 @@
+{
+  "S0": "qwen_s42_S0",
+  "preparation_targets": 500000,
+  "lr": 5e-06,
+  "targets": 1000000,
+  "teacher": "qwen_teacher_s42",
+  "winners": {
+    "kd": {
+      "gpu": 2,
+      "name": "qwen_s42_screen_kd_l0.25_t1",
+      "role": "continuation",
+      "mode": "kd",
+      "seed": 42,
+      "targets": 250000,
+      "lr": 5e-06,
+      "lam": 0.25,
+      "temperature": 1.0,
+      "batch": 8,
+      "micro": 1,
+      "s0_run": "qwen_s42_S0",
+      "teacher_run": "qwen_teacher_s42",
+      "reference_run": null,
+      "cache_gold": false,
+      "eval_targets": 500000,
+      "smoke_steps": null,
+      "max_hours": 12.0,
+      "student_lora": false,
+      "save_states": false,
+      "identity": {
+        "seed": 42,
+        "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a",
+        "data_sha256": "46d29718ae2743134e9db0e7bb0ff1f72da7309f064adfe0f766eb5aa0751689",
+        "plan_sha256": "38f8dabe073c230e9ba33cd7645435bca01828f021dd40fd250cbd19023eab0f",
+        "total_steps": 739,
+        "targets": 250000,
+        "lr": 5e-06,
+        "warmup": 36,
+        "batch": 8,
+        "micro": 1,
+        "optimizer": "AdamW .9 .999 eps1e-8 wd.01",
+        "precision": "FP32 trainable student parameters BF16 autocast",
+        "clip": 1.0,
+        "reference_timing": "preupdate_eval",
+        "trainable_lora": false
+      },
+      "teacher_sha256": "594e4909f8261d96b9ebf24110ea0157df33cbdc0b891485fa2e86a085877e3c",
+      "models": {
+        "Qwen/Qwen3-0.6B-Base": {
+          "repo": "Qwen/Qwen3-0.6B-Base",
+          "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 596049920
+            },
+            "total": 596049920
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-0.6B-Base"
+        },
+        "Qwen/Qwen3-1.7B-Base": {
+          "repo": "Qwen/Qwen3-1.7B-Base",
+          "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 1720574976
+            },
+            "total": 1720574976
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-1.7B-Base"
+        }
+      },
+      "data_manifest_sha256": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d",
+      "lora": null,
+      "trainable_parameters": 596049920,
+      "git_commit": "7b99542bac0c597ef8cb874880ddba83ded73515",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "adapter_loader_sha256": "f766e21de40ef7d8db9a04ef2386e409bafa9a8c307ef6630e4f4d75863a1b57",
+      "steps": 739,
+      "warmup_steps": 36,
+      "test_access": false,
+      "selected_including_S0": true,
+      "response_mask": "assistant response plus im_end only; final batch shortened to exact target budget",
+      "evaluation_split": "selection dev"
+    },
+    "reference": {
+      "gpu": 2,
+      "name": "qwen_s42_screen_A_l1",
+      "role": "continuation",
+      "mode": "reference",
+      "seed": 42,
+      "targets": 250000,
+      "lr": 5e-06,
+      "lam": 1.0,
+      "temperature": 1.0,
+      "batch": 8,
+      "micro": 1,
+      "s0_run": "qwen_s42_S0",
+      "teacher_run": "qwen_teacher_s42",
+      "reference_run": "qwen_s42_screen_ce1",
+      "cache_gold": false,
+      "eval_targets": 500000,
+      "smoke_steps": null,
+      "max_hours": 12.0,
+      "student_lora": false,
+      "save_states": false,
+      "identity": {
+        "seed": 42,
+        "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a",
+        "data_sha256": "46d29718ae2743134e9db0e7bb0ff1f72da7309f064adfe0f766eb5aa0751689",
+        "plan_sha256": "38f8dabe073c230e9ba33cd7645435bca01828f021dd40fd250cbd19023eab0f",
+        "total_steps": 739,
+        "targets": 250000,
+        "lr": 5e-06,
+        "warmup": 36,
+        "batch": 8,
+        "micro": 1,
+        "optimizer": "AdamW .9 .999 eps1e-8 wd.01",
+        "precision": "FP32 trainable student parameters BF16 autocast",
+        "clip": 1.0,
+        "reference_timing": "preupdate_eval",
+        "trainable_lora": false
+      },
+      "teacher_sha256": "594e4909f8261d96b9ebf24110ea0157df33cbdc0b891485fa2e86a085877e3c",
+      "models": {
+        "Qwen/Qwen3-0.6B-Base": {
+          "repo": "Qwen/Qwen3-0.6B-Base",
+          "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 596049920
+            },
+            "total": 596049920
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-0.6B-Base"
+        },
+        "Qwen/Qwen3-1.7B-Base": {
+          "repo": "Qwen/Qwen3-1.7B-Base",
+          "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 1720574976
+            },
+            "total": 1720574976
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-1.7B-Base"
+        }
+      },
+      "data_manifest_sha256": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d",
+      "lora": null,
+      "trainable_parameters": 596049920,
+      "git_commit": "7b99542bac0c597ef8cb874880ddba83ded73515",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "adapter_loader_sha256": "f766e21de40ef7d8db9a04ef2386e409bafa9a8c307ef6630e4f4d75863a1b57",
+      "steps": 739,
+      "warmup_steps": 36,
+      "test_access": false,
+      "selected_including_S0": true,
+      "response_mask": "assistant response plus im_end only; final batch shortened to exact target budget",
+      "evaluation_split": "selection dev"
+    },
+    "literature": {
+      "gpu": 2,
+      "name": "qwen_s42_screen_wclip_l1",
+      "role": "continuation",
+      "mode": "wclip",
+      "seed": 42,
+      "targets": 250000,
+      "lr": 5e-06,
+      "lam": 1.0,
+      "temperature": 1.0,
+      "batch": 8,
+      "micro": 1,
+      "s0_run": "qwen_s42_S0",
+      "teacher_run": "qwen_teacher_s42",
+      "reference_run": null,
+      "cache_gold": false,
+      "eval_targets": 500000,
+      "smoke_steps": null,
+      "max_hours": 12.0,
+      "student_lora": false,
+      "save_states": false,
+      "identity": {
+        "seed": 42,
+        "S0_sha256": "37a17848f97482697d79c87dcafae923742cbfc86a14eea066a660c671ea703a",
+        "data_sha256": "46d29718ae2743134e9db0e7bb0ff1f72da7309f064adfe0f766eb5aa0751689",
+        "plan_sha256": "38f8dabe073c230e9ba33cd7645435bca01828f021dd40fd250cbd19023eab0f",
+        "total_steps": 739,
+        "targets": 250000,
+        "lr": 5e-06,
+        "warmup": 36,
+        "batch": 8,
+        "micro": 1,
+        "optimizer": "AdamW .9 .999 eps1e-8 wd.01",
+        "precision": "FP32 trainable student parameters BF16 autocast",
+        "clip": 1.0,
+        "reference_timing": "preupdate_eval",
+        "trainable_lora": false
+      },
+      "teacher_sha256": "594e4909f8261d96b9ebf24110ea0157df33cbdc0b891485fa2e86a085877e3c",
+      "models": {
+        "Qwen/Qwen3-0.6B-Base": {
+          "repo": "Qwen/Qwen3-0.6B-Base",
+          "revision": "da87bfb608c14b7cf20ba1ce41287e8de496c0cd",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 596049920
+            },
+            "total": 596049920
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-0.6B-Base"
+        },
+        "Qwen/Qwen3-1.7B-Base": {
+          "repo": "Qwen/Qwen3-1.7B-Base",
+          "revision": "ea980cb0a6c2ae4b936e82123acc929f1cec04c1",
+          "license": "apache-2.0",
+          "parameters": {
+            "parameters": {
+              "BF16": 1720574976
+            },
+            "total": 1720574976
+          },
+          "local_dir": "outputs/phase5/modern_assets/Qwen3-1.7B-Base"
+        }
+      },
+      "data_manifest_sha256": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d",
+      "lora": null,
+      "trainable_parameters": 596049920,
+      "git_commit": "7b99542bac0c597ef8cb874880ddba83ded73515",
+      "source_sha256": "f476cdfeafadaca3301618ac07f3c13744baa056707ffe6f0ec4b963b453aaf9",
+      "core_sha256": "f1b021f50e4c02b348b160101b84f43c67a621513df8804224bfd4b5107f3364",
+      "adapter_loader_sha256": "f766e21de40ef7d8db9a04ef2386e409bafa9a8c307ef6630e4f4d75863a1b57",
+      "steps": 739,
+      "warmup_steps": 36,
+      "test_access": false,
+      "selected_including_S0": true,
+      "response_mask": "assistant response plus im_end only; final batch shortened to exact target budget",
+      "evaluation_split": "selection dev"
+    }
+  },
+  "source": "development selection only; no test",
+  "data_manifest_sha256": "ce117986d6096db74690d991ac4b37145d69e78918f799cd9c763b5cf0b7df92"
+}

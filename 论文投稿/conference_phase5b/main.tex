@@ -1,0 +1,232 @@
+\documentclass{svproc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,xurl,placeins}
+\usepackage[hidelinks]{hyperref}
+\def\UrlFont{\rmfamily}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\CE}{\operatorname{CE}}
+\begin{document}
+\mainmatter
+\title{Student-Referenced Target Correction for Warm-Start Distillation: A Study in Summarization}
+\titlerunning{Student-Referenced Target Correction}
+% Author identities are deliberately not invented. Replace before a named submission.
+\author{Anonymous Authors}
+\authorrunning{Anonymous Authors}
+\institute{Author information withheld for review}
+\maketitle
+\begin{abstract}
+We study a lightweight teacher-target correction for warm-start distillation in supervised summarization adaptation. The correction raises teacher probability on the observed response token to at least the detached current-student probability, while preserving the conditional distribution over other tokens. It reuses the student training forward and requires no independent CE reference trajectory. We characterize its KL projection and local gradient properties, including its equivalence to adaptive CE/KD weighting. Under a fixed Qwen3-1.7B-to-0.6B protocol, three student preparation seeds yield a mean test-NLL improvement of 0.005196 over CE and 0.003270 over a task-selected ATKD adaptation. An independent-reference variant remains slightly better in NLL. ROUGE-L does not consistently favor the correction over ATKD. Controls and cost measurements support a limited accuracy--training-cost trade-off, subject to saturated clipping, a relatively weak adapted teacher, and evaluation on one synthetic-reference summarization subset.
+\keywords{knowledge distillation, warm-start adaptation, target correction, summarization}
+\end{abstract}
+
+\section{Introduction}
+A warm-start student has already learned from supervised examples before distillation begins. Further optimization must therefore be compared with an equally initialized CE continuation, rather than only with the starting checkpoint. Teacher predictions can provide useful non-target relationships, but they can also assign less probability to an observed response token than the current student does. In this setting, a fixed distillation target need not complement the supervised objective at every token.
+
+We investigate a simple response to this mismatch: retain the teacher distribution except where its probability on the observed token falls below the current-student probability. At those positions, we raise the target mass to the detached student value and proportionally rescale the remaining probabilities. The construction needs the teacher forward already used by KD, but neither a second student forward nor an independently trained CE reference. The intended benefit is a modest improvement in supervised continuation at lower reference cost, not a change to the deployed student architecture.
+
+The construction admits two useful descriptions. It is the forward-KL projection of the teacher onto distributions satisfying a lower bound on observed-token mass. At temperature one, its parameter gradient is also exactly that of adaptively weighted CE and ordinary KD, when the weights are detached. These descriptions are equivalent; the projection is not an additional optimization mechanism. Its observed-token logit gradient cannot oppose CE at a fixed forward pass, but this local property does not guarantee better parameter updates or held-out performance.
+
+Our main evidence is a controlled summarization study with Qwen3 base models. We compare CE, tuned ordinary KD, an independent-CE-reference variant A, the current-student correction, and an ATKD adaptation selected directly on the task. Across three student preparation seeds, the current correction improves test NLL over CE by $0.005196\pm0.000253$ nats per target and over ATKD by $0.003270\pm0.000185$; the dispersion is sample SD of paired effects. A remains better by $0.000448\pm0.000084$. The generation evidence is weaker: current improves ROUGE-L over CE in all three seeds, but exceeds ATKD in only one.
+
+We examine whether the result survives removal of the teacher KL term, whether additional teacher adaptation changes it, and what reference computation costs. The resulting contribution is an empirical characterization of a lightweight correction in a specific continuation regime, supported by an explicit objective analysis and bounded controls. It does not establish a generally superior distillation method or a new principle of student-dependent weighting.
+
+\section{Related Work}
+Soft-target distillation transfers a predictive distribution in addition to the supervised label~\cite{hinton}. For autoregressive models, ATKD studies token-dependent teaching behavior and separates target from non-target supervision~\cite{atkd}. ToDi instead mixes forward- and reverse-KL contributions using teacher--student probability ratios~\cite{todi}. We adapt both objectives to the same masked response-token loss and select between a small set of strengths on the present development split. These experiments compare implementations within our protocol; they do not reproduce the benchmark scores of the original papers.
+
+Target/non-target decomposition and student-derived supervision predate this study. NKD normalizes non-target supervision, while its associated self-distillation construction derives soft labels from the student~\cite{nkd}. AEKT adaptively weights target knowledge using teacher and detached student confidence and also studies a training-only transformation of student logits~\cite{aekt}. Our construction differs in imposing a one-sided probability constraint and preserving the conditional non-target teacher distribution. It does not justify priority claims for adaptive target confidence, current-student feedback, or CE/KD reweighting. Neither NKD nor AEKT is an experimentally evaluated baseline here, which limits the breadth of the comparison.
+
+The independent-reference variant A serves as a within-study comparator. It uses a separate CE trajectory to set the same type of lower bound on teacher target mass. Comparing it with the current student asks whether the extra trajectory is needed to retain the observed improvement. A small remaining advantage for A is compatible with a useful cost trade-off; it is not evidence that the independent reference is categorically indispensable. Conversely, the present result cannot show that independent references are unnecessary in other domains.
+
+\section{Student-Referenced Target Correction}
+\subsection{Objective and implementation}
+Let $x$ denote an input and its observed response prefix, $y$ the next reference token, $s=\operatorname{softmax}(z)$ the student distribution, and $t$ the frozen teacher distribution over vocabulary $V$. Both distributions are evaluated on the same teacher-forced prefix. We use temperature $T=1$ for the correction. With $r=\sg(s_y)$, define
+\begin{equation}
+ q_y=\max(t_y,r),\qquad
+ q_v=\frac{1-q_y}{1-t_y}t_v\quad(v\ne y),
+ \label{eq:target}
+\end{equation}
+assuming $0<t_y<1$. The entire target $q$ is detached from differentiation. For valid response-token positions $\mathcal{M}$ in an optimizer batch, the loss is
+\begin{equation}
+ \mathcal{L}=\frac{1}{|\mathcal{M}|}\sum_{i\in\mathcal{M}}
+ \left[-\log s_{i,y_i}+\lambda\KL(q_i\Vert s_i)\right],
+ \qquad \lambda=1.
+ \label{eq:loss}
+\end{equation}
+Prompt, header and padding positions are excluded. We compute the correction in FP32 log space, using a non-target log-sum-exp for the tail mass. If $q_y=1$, the non-target mass is zero. This avoids an unstable subtraction when teacher target mass approaches one.
+
+The reference $r$ comes from the same student forward that supplies the loss. Only a detached scalar per valid position is needed; no reference model is advanced. Conditional on a non-target token, $q_v/(1-q_y)=t_v/(1-t_y)$. Thus the correction changes total target-versus-tail mass while retaining teacher identities and relative probabilities within the tail.
+
+For A, Eq.~\ref{eq:target} instead uses the gold-token probability of an independent CE student at the same pre-update index. That trajectory starts from the same $S_0$ and follows the same batch plan and optimizer schedule. Its eval-mode probabilities are cached before each update. Its training and probability-production cost must be charged in addition to the distillation stage.
+
+\subsection{Projection and gradient interpretation}
+For fixed $r\in[0,1]$ and a strictly positive teacher distribution, Eq.~\ref{eq:target} solves
+\begin{equation}
+ q=\arg\min_{u\in\Delta^{|V|-1}:\,u_y\ge r}\KL(u\Vert t).
+ \label{eq:projection}
+\end{equation}
+To see this, write $a=u_y$ and $\bar u$, $\bar t$ for the conditional non-target distributions. The chain rule gives
+\begin{equation}
+ \KL(u\Vert t)=\KL(\operatorname{Bern}(a)\Vert\operatorname{Bern}(t_y))
+ +(1-a)\KL(\bar u\Vert\bar t).
+ \label{eq:chain}
+\end{equation}
+At fixed $a$, the second term is minimized by $\bar u=\bar t$. The Bernoulli term is minimized over $a\ge r$ at $a=\max(t_y,r)$. Strict convexity gives uniqueness; the boundary $r=1$ yields the one-hot target. The projection direction is specifically $\KL(u\Vert t)$, not an unspecified KL distance.
+
+Define the detached coefficient
+\begin{equation}
+ b=\frac{q_y-t_y}{1-t_y}\in[0,1],\qquad
+ q=(1-b)t+b e_y.
+ \label{eq:mixture}
+\end{equation}
+At fixed detached $q$ and $b$, the gradient of each summand in Eq.~\ref{eq:loss} equals the gradient of
+\begin{equation}
+ (1+\lambda b)\CE(y,s)+\lambda(1-b)\KL(t\Vert s).
+ \label{eq:weighted}
+\end{equation}
+The scalar losses differ by a detached entropy term. We therefore describe the method as both target correction and adaptive CE/KD weighting, rather than attributing independent benefits to the two interpretations.
+
+The derivative with respect to the observed-token logit is
+\begin{equation}
+ \frac{\partial\ell}{\partial z_y}
+ =s_y-1+\lambda(s_y-q_y)\le s_y-1.
+ \label{eq:gradient}
+\end{equation}
+When $s_y>t_y$, the KD contribution to this coordinate is zero. Otherwise it reinforces the CE direction. This is a coordinate-wise statement before optimizer transformations. Other logits, shared parameters, AdamW moments, gradient clipping and subsequent batches can change the behavior of an actual update. Neither Eq.~\ref{eq:projection} nor Eq.~\ref{eq:gradient} guarantees monotonic training loss, improved test likelihood, or better generated summaries.
+
+\section{Experimental Setting}
+\subsection{Data, models and warm starts}
+We use the no-thinking Smol-summarize component of Smoltalk2~\cite{smoltalk}, a synthetic-reference summarization dataset. Single-turn examples must explicitly disable thinking, contain nonempty input and response text, and fit the full prompt plus response within 512 tokens. No retained example is truncated. The prompt uses the supplied custom instruction, falling back to ``Summarize the input text concisely.'' The system/user/assistant headers are retained; training targets consist only of the response and its end marker.
+
+After length filtering and exact deduplication, 66,946 of 96,061 rows remain. Normalized source documents are grouped, including near-duplicate candidates with five-word-shingle Jaccard similarity at least 0.8 under a fixed MinHash-LSH screen. A deterministic group hash assigns the partitions in Table~\ref{tab:data}. This lexical procedure reduces overlap but is not an exhaustive semantic leakage detector. The control partition is unused in the present method selection; it is not additional training data.
+
+\begin{table}[t]
+\caption{Disjoint data partitions. Targets count supervised response tokens, including the response-end marker. Training budgets may use only part of a partition or revisit it.}\label{tab:data}
+\centering\small
+\input{tables/data.tex}
+\end{table}
+
+The student is Qwen3-0.6B-Base and the teacher is Qwen3-1.7B-Base~\cite{qwen}. Their token-ID semantics and actual retained encodings were checked for agreement. Each student seed, 42, 123 or 456, independently prepares an $S_0$ from the same pretrained base with 500,000 CE targets and learning rate $2\times10^{-5}$. These are independent adaptation seeds, not independent pretraining runs. Continuations start from the fixed final preparation checkpoint. Within each seed, all methods share that exact checkpoint and deterministic data order.
+
+The teacher is adapted on preparation data for 1,150,454 targets, using LoRA~\cite{lora} with rank 16, scaling 32, zero dropout, and learning rate $2\times10^{-4}$. Adapters cover the attention query, key, value and output projections, as well as the feed-forward gate, up and down projections. The base remains frozen. Development NLL selects the teacher checkpoint, which is then frozen for all primary comparisons. Its dev NLL is 0.677779, whereas the three student starts lie between 0.600389 and 0.600925. Model size therefore does not imply that this adapted teacher is stronger in held-out likelihood. Teacher and student adaptation procedures are also different.
+
+\subsection{Continuation and development selection}
+Every full continuation uses 1,000,000 response targets, batch size 8 accumulated from microbatches of 1, and sequence length 512. AdamW~\cite{adamw} uses learning rate $5\times10^{-6}$, weight decay 0.01, $(\beta_1,\beta_2)=(0.9,0.999)$ and $\epsilon=10^{-8}$. The schedule has 5\% linear warmup followed by cosine decay; the first update has a positive learning rate. Student parameters remain FP32 with BF16 autocast, gradient checkpointing, automatic SDPA attention and global gradient-norm clipping at 1. The final batch is masked to reach the exact target budget.
+
+The CE learning rate was selected from $\{10^{-6},5\times10^{-6},10^{-5},2\times10^{-5},3\times10^{-5},5\times10^{-5}\}$ using seed-42, 250,000-target dev screens. Ordinary KD screened $\lambda\in\{0.25,1,5\}$ and $T\in\{1,2\}$ at the selected learning rate, yielding $\lambda=0.25,T=1$. A screened $\lambda\in\{0.25,1,5\}$ at $T=1$ and selected $\lambda=1$. Current uses the fixed $\lambda=1,T=1$ rule, without a new strength search.
+
+ATKD and ToDi were screened directly on this Qwen task, each at $\lambda\in\{0.25,1\}$, $T=1$, and 250,000 targets. The lowest final trained dev NLL selected one configuration for three full continuations; ties favored smaller $\lambda$, then method name. ATKD with $\lambda=0.25$ won (Table~\ref{tab:screens}). This is a finite, unequal search allocation, not exhaustive optimization of every comparator. Seed 42 informed development choices and remains in the three-seed summary.
+
+For every full student arm, checkpoint selection includes $S_0$, the checkpoint at the first update reaching 500,000 targets, and the final checkpoint. The lowest dev NLL wins, with the earliest checkpoint retained on ties. All primary arms selected the final checkpoint: steps 2942, 2944 and 2947 for seeds 42, 123 and 456. All choices, including the optional teacher control, were locked before final test evaluation.
+
+\begin{table}[t]
+\caption{Task-specific modern-baseline screening, seed 42. Values are final dev NLL after 250,000 targets, not test results. Only the selected ATKD configuration receives three full runs.}\label{tab:screens}
+\centering\small
+\input{tables/screens.tex}
+\end{table}
+
+\subsection{Baseline objectives and evaluation}
+CE minimizes the masked token mean. KD adds $\lambda T^2\KL(t_T\Vert s_T)$. A and current use Eq.~\ref{eq:loss} with their respective references. Our ATKD adaptation partitions valid tokens by the optimizer-batch median of teacher non-target mass. Easy and hard groups are averaged separately with weights 0.2 and 0.8; the hard group receives target/non-target binary KL as well as conditional non-target KL. The ToDi adaptation uses detached sigmoid weights from teacher/student log-probability ratios, with sigmoid strength one, to mix forward and reverse terms. Both include the same unit-coefficient CE term. These implementation choices are fixed across screens and full runs.
+
+Test NLL is the token-weighted mean over all 143,395 response targets in 3,322 documents. We define $G_m=\mathrm{NLL}_{\mathrm{CE}}-\mathrm{NLL}_m$, so a positive gain favors method $m$. Generation uses the first 512 test documents in the frozen document-hash order, greedy decoding, at most 128 new tokens, and the response-end or end-of-text stopping token. We report macro-average ROUGE-L F1~\cite{rouge} on $[0,1]$, implemented with \texttt{rouge-score} 0.1.2 and Porter stemming. Synthetic reference overlap does not establish factual correctness or general instruction ability.
+
+Means and sample SDs summarize paired seed effects. For generation comparisons, 2,000 paired document-bootstrap resamples provide percentile intervals conditional on each pair of fixed checkpoints. These intervals do not quantify training-seed uncertainty. Three seeds, one of which informed selection, do not support a broad statistical-significance or generalization claim.
+
+\section{Test Likelihood and Generation Results}
+Table~\ref{tab:main} summarizes the five primary methods. Ordinary KD slightly worsens NLL in all three seeds. A, current and ATKD improve over the paired CE continuation in all three. Current gains are 0.005044, 0.005488 and 0.005054 for seeds 42, 123 and 456, respectively. The mean reduction of 0.005196 nats corresponds to approximately a 0.52\% reduction in the geometric mean perplexity ratio; it is a small effect, not a large change in summary quality.
+
+\begin{table}[t]
+\caption{Three-seed test results. Entries are mean $\pm$ sample SD across student seeds. NLL is in nats per target; ROUGE-L is F1 on $[0,1]$. The SD of paired NLL gains is computed directly, not from marginal SDs.}\label{tab:main}
+\centering\scriptsize\input{tables/main.tex}
+\end{table}
+
+Current consistently improves NLL over the task-selected ATKD adaptation (Fig.~\ref{fig:nll}), by a mean of 0.003270 nats. However, A has lower NLL than current in every seed. The mean gap is 0.000448 nats, and the ratio of mean current-to-A gains over CE is about 92\%. This descriptive ratio indicates that current retains much of the observed benefit; it is neither an equivalence test nor a prespecified non-inferiority conclusion.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/test_nll_pairs.pdf}
+\caption{Paired test-NLL differences for current. Each marker is one student preparation seed; positive values favor current. It improves over CE, KD and ATKD in 3/3 seeds, but remains worse than A in 3/3. The three seeds share the pretrained base, dataset and frozen teacher.}\label{fig:nll}
+\end{figure}
+
+The NLL ordering does not transfer directly to generated summaries. Current improves ROUGE-L over CE by a mean of 0.005693, with positive signs in all three seeds. The seed-456 paired document interval nevertheless includes zero. Relative to ATKD, current is higher only at seed 42; all three corresponding document intervals include zero (Fig.~\ref{fig:rouge}). Relative to A, current has positive point differences in all seeds, but those intervals also include zero. We therefore report a reproducible likelihood advantage over ATKD, not consistent generation superiority.
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/rouge_uncertainty.pdf}
+\caption{ROUGE-L differences for current, with 95\% paired document-bootstrap intervals. Labels identify comparator and seed. Values are percentage points for readability; tables use $[0,1]$. The 512 documents are resampled jointly within each checkpoint pair. These intervals do not represent uncertainty across model training seeds.}\label{fig:rouge}
+\end{figure}
+
+\section{Controls, Teacher Adaptation and Cost}
+\subsection{Removing the residual teacher KL}
+The weighted-CE control retains $(1+\lambda b)\CE(y,s)$ from Eq.~\ref{eq:weighted} and removes $\lambda(1-b)\KL(t\Vert s)$. It still uses teacher probabilities to compute $b$. Crucially, it recomputes $b$ from its own evolving current student. It matches the online weighting rule, not a replay of the numerical weight sequence from the full correction.
+
+At seed 42, weighted CE is worse than CE by 0.002500 test NLL, whereas current is better by 0.005044 (Table~\ref{tab:controls}). The 0.007544 current-versus-control difference shows that this online weighted-CE rule alone does not recover the benefit. It does not isolate teacher non-target identities as a unique causal mechanism: removing KL changes subsequent student states, weights, gradients and clipping behavior. A single seed also limits the strength of this control.
+
+\begin{table}[t]
+\caption{Seed-42 controls, all selected by dev NLL. ``Adapted teacher'' denotes one additional fixed-budget teacher continuation. These rows are single-seed comparisons, not independent replications of the primary three-seed result.}\label{tab:controls}
+\centering\small\input{tables/controls.tex}
+\end{table}
+
+\subsection{Additional teacher adaptation and optimization}
+One budget-gated extension restored the exact selected teacher adapter and trained it on continuation training data for at most one million targets, with learning rate $5\times10^{-5}$ and unchanged adapter structure. Dev and test documents were excluded. The selected teacher dev NLL improved from 0.677779 to 0.640548, but remained worse than the seed-42 CE student (0.543655). A seed-42 KD/current pair then reused the original strengths and selection protocol.
+
+With this teacher, ordinary KD remains worse than CE, with gain $-0.001337$, while current has gain $+0.005941$. Relative to the original teacher, current improves test NLL by 0.000897, although its ROUGE-L decreases from 0.652019 to 0.647733. Teacher adaptation changes data exposure and training history as well as likelihood; this is not a pure intervention on teacher quality, and it does not show that better teachers generally help or harm KD.
+
+Every full modern arm has clipping fraction 1.0 and recorded nonfinite fraction 0. We retain the explicit \texttt{CLIP\_SATURATION\_WARNING}. Table~\ref{tab:optimization} shows that preclip norms differ substantially even when mean AdamW update norms are close. Finite training is evidence against an observed numerical breakdown, not evidence that clipping is irrelevant. The local logit property cannot eliminate this optimization limitation.
+
+\begin{table}[t]
+\caption{Optimization diagnostics, seed 42. Norms are means over all optimizer updates. All listed arms have zero recorded nonfinite fraction.}\label{tab:optimization}
+\centering\small\input{tables/optimization.tex}
+\end{table}
+
+\subsection{Training cost, not deployment speed}
+Same-GPU probes use 16 real updates on an RTX 3090, with identical data and every-step update-norm logging; steady cost averages the final eight updates. Table~\ref{tab:probe} and Fig.~\ref{fig:cost} report the measured workflows. Current takes 2.633 seconds per update, compared with 4.689 seconds for A plus its independently produced CE reference, a 43.8\% reduction. A alone takes 2.634 seconds; almost all of this difference comes from avoiding reference production.
+
+\begin{table}[t]
+\caption{Same-GPU steady-state probes. CE reference production includes an extra eval-mode student forward and cache writes; it is not a pure-CE timing baseline. ATKD uses $\lambda=1$ in this resource probe, whereas the selected full baseline uses 0.25.}\label{tab:probe}
+\centering\small\input{tables/cost_probe.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\linewidth]{figures/training_cost.pdf}
+\caption{Measured training-workflow cost from the frozen resource CSV. A includes both sequential stages. Current is slower than the measured CE reference-production workflow and faster than the ATKD resource probe. These short probes do not measure deployment or a complete, strictly matched full-run speedup.}\label{fig:cost}
+\end{figure}
+
+Current is about 28.2\% slower than the measured CE reference-production workflow and 6.8\% faster than the ATKD resource probe. We did not separately measure pure CE under identical short-probe logging, so no controlled pure-CE overhead percentage is available. Table~\ref{tab:fullcost} additionally exposes complete observed run times. CE, KD and A used CPU parameter snapshots, while the new current and ATKD runs used GPU snapshots. CE also produced the reference cache. These historical timing differences must not be attributed wholly to the method.
+
+\begin{table}[t]
+\caption{Observed full-run continuation cost, mean $\pm$ sample SD across seeds. Includes loading, validation and checkpoint writes; excludes common $S_0$ and teacher preparation. A includes its independent CE run once. Snapshot placement and reference caching prevent a strictly matched speed comparison with historical CE/KD/A.}\label{tab:fullcost}
+\centering\small\input{tables/full_cost.tex}
+\end{table}
+
+Moving read-only snapshots to GPU retained every-step logging and passed an eight-update deterministic audit of losses, parameter gradients, updated parameters and RNG state. Formal runs retained the original automatic SDPA backend. A separate old-current versus same-forward replay did not establish bitwise trajectory equivalence, so all three current seeds were run anew. The entire bounded extension, including screening, probes, teacher adaptation and final evaluation, consumed 30.42 GPU hours; this excludes earlier baseline development. At inference all student methods use the same architecture. We report no deployment acceleration.
+
+\FloatBarrier
+\section{Scope and Limitations}
+The evidence concerns one length-filtered, synthetic-reference summarization subset, one pretrained model pair and one primary adapted teacher. Independent preparation seeds cover a small part of training variability; they do not cover pretrained checkpoints, teacher seeds or data distributions. Seed 42 participated in tuning, and the finite search budgets differ between methods. AEKT, NKD and broader modern distillation families remain unmeasured comparators.
+
+Likelihood and lexical overlap assess different properties, neither of which establishes factuality, human preference or robustness. Length filtering excludes longer examples, and lexical grouping does not certify absence of semantic overlap or pretraining contamination. Shared synthetic references also constrain what ``correct'' observed-token supervision means. The correction trusts each observed target locally even when alternative summaries could be valid.
+
+Exploratory language-modeling failures further restrict the scope. Under a separate small-model, seed-42 WT2 protocol, independent-reference A selected dev NLL 4.239477 versus 4.203910 for tuned KD. On TinyStories, A selected the starting checkpoint at 1.384469 and was worse than CE at 1.337455; its final dev NLL was 1.402116. Those experiments used ten-epoch, sequence-256 continuation with different teachers and strengths (Appendix~\ref{app:boundary}). They are evidence against generalizing the independent-reference variant, not direct failures or confirmations of the present same-forward current rule. They are not pooled with the Qwen test results. No Grassmann-specific advantage is claimed.
+
+Finally, all modern arms are clip-saturated. The weighted-CE and adapted-teacher controls each have one seed, and changing their objectives changes the subsequent trajectories. The cost evidence is a short steady-state measurement plus explicitly unmatched historical wall times. These boundaries support a limited empirical trade-off, not an optimization-safety theorem, a universal KD benefit or an established first-of-kind method.
+
+\section{Conclusion}
+Current-student target correction yields small, consistently positive test-likelihood gains over CE and a task-selected ATKD adaptation in the studied summarization continuation protocol. It avoids an independent CE reference and its associated computation, while remaining slightly worse than A in NLL. ROUGE-L does not consistently favor current over ATKD. The projection, adaptive-weighting equivalence, targeted controls and explicit cost accounting make the trade-off inspectable. Wider methodological or deployment claims are not supported by these experiments.
+
+\appendix
+\section{Per-Seed Results and Reproducibility}\label{app:seeds}
+Table~\ref{tab:seeds} gives all primary test endpoints. Selection was finalized before test NLL and generation, with checkpoint checksums recorded for every endpoint. Figures and tables are generated from frozen CSVs and metadata; no raw result or model selection was changed during manuscript construction.
+\begin{table}[htbp]
+\caption{Individual test endpoints. Positive gains favor the method over the CE continuation from the same seed-specific $S_0$.}\label{tab:seeds}
+\centering\small\input{tables/per_seed.tex}
+\end{table}
+
+The dataset revision is \nolinkurl{fc6cc2103c066455aade5d7fbb346039ae36ca5e}; model revisions are \nolinkurl{da87bfb608c14b7cf20ba1ce41287e8de496c0cd} (student) and \nolinkurl{ea980cb0a6c2ae4b936e82123acc929f1cec04c1} (teacher). The accompanying source package records the experiment commit, CSV checksums, table formulas and figure-building script. Experiments used PyTorch 2.6.0a0 (NVIDIA build), Transformers 4.51.3 and PEFT 0.15.2 on RTX 3090 GPUs. The bootstrap uses seed 20261125. Model checkpoints and dataset copies are not included in the compact manuscript package.
+
+\section{Separate Exploratory Boundaries}\label{app:boundary}
+WT2~\cite{wikitext} and TinyStories~\cite{tinystories} used existing small-model warm starts and frozen Transformer--Grassmann teachers, rather than the Qwen teacher. All arms in these exploratory comparisons used FP32 parameters with BF16 autocast, batch 32 accumulated from microbatches of 16, AdamW, clip 1, sequence length 256 and ten epochs. Selected dev checkpoints included $S_0$. The starting models had previously been selected using the original validation data, so these are not fresh held-out confirmations.
+
+WT2 CE selected learning rate $10^{-6}$; KD used $10^{-4},\lambda=5,T=2$, and A used $10^{-4},\lambda=5,T=1$. TinyStories CE and KD used learning rate $10^{-4}$, with KD $\lambda=0.25,T=1$; A transferred $\lambda=5,T=1$ from WT2 without a new strength sweep. The reported A comparisons are seed-42 development observations. They delimit the independent-reference design and do not establish a cross-domain conclusion for the current-student rule.
+
+\bibliographystyle{spmpsci}
+\bibliography{references}
+\end{document}

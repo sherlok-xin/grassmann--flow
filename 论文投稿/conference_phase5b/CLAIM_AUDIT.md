@@ -1,0 +1,20 @@
+# Concise claim audit — 1 December 2026
+
+Evidence frozen at `3f4368f27cb26a8c3509c27bdca6e4adda735445`. This pass is manuscript construction only; no new model runs or endpoint selection.
+
+| Manuscript claim | Direct support | Required boundary |
+|---|---|---|
+| Current improves test NLL over paired CE by 0.005196 ± 0.000253 and over task-selected ATKD by 0.003270 ± 0.000185, with positive signs in 3/3 seeds. | `results_multiseed.csv`, `results_stats.csv`, `paired_current_comparisons.csv`; Table 3, Figure 1, Appendix A. | Sample SD of paired effects; one shared base/data/teacher and seed 42 used in development. Small, task-specific effect, not broad significance. |
+| Current avoids an independent reference trajectory while retaining much of A's NLL gain. | Same-forward implementation; mean gains 0.005196 versus 0.005643. A better by 0.000448 ± 0.000084 in 3/3. | About 92% is a descriptive ratio, not equivalence/non-inferiority. Old current was not reused after unsuccessful exact replay. |
+| ROUGE-L does not consistently favor current over ATKD. | Paired CSV and document bootstrap; positive 1/3 versus ATKD, 3/3 versus CE; all ATKD comparison document intervals contain zero. | 512 synthetic-reference documents; document intervals conditional on checkpoints, not training-seed uncertainty or factuality. |
+| The target is the constrained minimizer of KL(q||t), and its gradient equals detached adaptive CE/KD weighting. | Equations 1–7, Bernoulli/conditional KL decomposition; fixed q and b. | No novelty claim for student feedback or reweighting. Only a coordinate-wise gold-logit property; no parameter/AdamW/test safety theorem. |
+| Online weighted CE alone fails to recover the seed-42 benefit. | Test NLL 0.544682 versus current 0.537138; Table 4. | Same online rule, not the same realized weight sequence. Still computes teacher probabilities. One seed; trajectories and clipping change; not isolated proof of non-target identities. |
+| Teacher continuation improves dev NLL but does not rescue ordinary KD in the seed-42 control. | Teacher 0.677779 → 0.640548; KD gain −0.001337, current +0.005941. | Teacher still weaker than CE student; training/data exposure changes; not a pure quality intervention, not replicated. |
+| Current reduces short same-GPU cost by 43.8% versus A plus reference production. | `cost_same_gpu.csv`: 2.632779 versus 4.688794 s/update; Table 6 and Figure 3. | Last eight of sixteen real updates. CE reference workflow includes extra forward/cache. ATKD probe lambda 1, full selected ATKD lambda 0.25. No matched pure-CE percentage or deployment acceleration. A's reference charged once; reuse amortization differs. |
+| Observed complete costs are disclosed relative to CE and ATKD. | Table 7 from frozen per-run wall times. | Historical CE/KD/A CPU snapshots versus new GPU snapshots; CE reference cache included. Not controlled full-run speedup. |
+| Optimization confounding remains. | All full arms clip fraction 1, nonfinite fraction 0; Table 5. | `CLIP_SATURATION_WARNING`; finite values do not prove clipping irrelevant. |
+| Earlier A failures limit generalization. | WT2 A dev 4.239477 vs KD 4.203910; TinyStories A selected S0 1.384469 vs CE 1.337455, final A 1.402116. | Separate seed-42 small-model development protocols; Appendix B states strengths/LRs; not current-rule test failures and not pooled. |
+
+The paper makes no Grassmann-specific, first-of-kind, universal teacher-quality, consistent generation-superiority or deployment-speed claim. ATKD/ToDi are protocol-specific adaptations, not original-paper score reproductions. AEKT and NKD are related work, not measured baselines.
+
+Numerical verification recomputes all 18 endpoint gain rows, three-seed means/sample SD, paired comparison effects and bootstrap point differences. Six result tables and three vector figures come from unchanged CSVs; partition/screen tables are generated from the accompanying hash-verified frozen JSON. `metadata/numeric_audit.json` records the arithmetic checks. No original result was rewritten.
