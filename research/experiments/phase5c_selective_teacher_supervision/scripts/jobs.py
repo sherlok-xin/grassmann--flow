@@ -1,8 +1,9 @@
 """Task graph. Only completed jobs release dependencies. No test selection inputs."""
-import json, hashlib, os
+import json
 from budget import OUT, HERE, read
 RUNS=OUT/'modern_runs'
 SEEDS=(42,123,456)
+SAM_TEACHER='sam_teacher_r1'
 SCREEN=[('aekt',.25),('dkd',.25),('aekt',1.),('dkd',1.)]
 def load(p):return json.loads(p.read_text())
 def summary(n):return load(RUNS/n/'summary.json')
@@ -14,7 +15,7 @@ def args(name,task,mode,seed,n,lam,role='continuation',lr=5e-6,every=None):
           '--snapshot-device','cuda']
     if role=='continuation':
         opts+=['--s0-run',f'qwen_s{seed}_S0' if task=='smol' else f'sam_s0_{seed}']
-        if mode!='ce':opts+=['--teacher-run','qwen_teacher_s42' if task=='smol' else 'sam_teacher']
+        if mode!='ce':opts+=['--teacher-run','qwen_teacher_s42' if task=='smol' else SAM_TEACHER]
     return opts
 
 def human_budget():
@@ -31,9 +32,9 @@ def winner(task):
 def initial():
     yield 'sam_s0_42',.6,args('sam_s0_42','samsum','ce',42,60000,0,'preparation',2e-5,60000)
     yield 'smol_gate_42',3.65,args('smol_gate_42','smol','gate',42,1000000,1)
-    yield 'sam_teacher',2.5,args('sam_teacher','samsum','ce',42,364161,0,'teacher',2e-4,120000)
     if completed('sam_s0_42'):
         yield 'sam_pilot',.45,args('sam_pilot','samsum','ce',42,24000,0)
+    yield SAM_TEACHER,2.5,args(SAM_TEACHER,'samsum','ce',42,364161,0,'teacher',2e-4,120000)
     for seed in SEEDS[1:]:
         n=f'sam_s0_{seed}'
         yield n,.65,args(n,'samsum','ce',seed,60000,0,'preparation',2e-5,60000)
@@ -78,8 +79,9 @@ def neighbors(task,n):
 
 def base_jobs():
     yield from initial()
-    if completed('sam_pilot') and completed('sam_teacher'):
-        n=freeze_pilot()['targets']
+    pilot=freeze_pilot() if completed('sam_pilot') else None
+    if pilot is not None and completed(SAM_TEACHER):
+        n=pilot['targets']
         for name,m,l in screens('samsum'):
             yield name,.55,args(name,'samsum',m,42,n//4,l,every=n//4)
         yield from neighbors('samsum',n)
@@ -91,7 +93,7 @@ def base_jobs():
     yield from neighbors('smol',1000000)
 
 def endpoints(promoted=False):
-    names=['sam_teacher']+[f'sam_s0_{s}' for s in SEEDS]
+    names=[SAM_TEACHER]+[f'sam_s0_{s}' for s in SEEDS]
     names+=[f'{t}_{m}_{s}' for t,methods in [('smol',['gate','neighbor']),('samsum',['ce','kd','current','neighbor','gate'])] for s in SEEDS for m in methods]
     names+=['smol_keep_mass_42']
     if promoted:names += [f'smol_keep_mass_{s}' for s in SEEDS[1:]]+[f'samsum_keep_mass_{s}' for s in SEEDS]
@@ -154,7 +156,7 @@ def lock_tests(promoted):
         checks[n]=dict(task=task,mode=c['mode'],seed=c['seed'],lam=c['lam'],step=p['steps'] if ck=='s0.pt' else p['selected_step'],
             dev_nll=p['final_dev_nll'] if ck=='s0.pt' else p['selected_dev_nll'])
     for s in SEEDS:assert identities[('samsum',s)]['S0_sha256']==docs[f'sam_s0_{s}/s0.pt']
-    assert teachers['samsum']==docs['sam_teacher/best.pt']
+    assert teachers['samsum']==docs[SAM_TEACHER+'/best.pt']
     return freeze('modern_test_lock.json',dict(checkpoints=docs,selection=checks,manifest_sha256={
         'samsum':sha(HERE.parent/'samsum_data.json'),'smol':sha(HERE.parents[1]/'phase5_ce_reference_distillation/modern_data.json')},
         reused_smol='phase5b_lightweight_target_correction/modern_test_lock.json',test_used_for_selection=False))
@@ -164,8 +166,11 @@ def queue():
     promoted=promotion()
     if promoted is None or not all(completed(n) for n in endpoints(promoted)):return
     lock=lock_tests(promoted)
-    if read().get('timing_block',{}).get('status')!='done':
+    if read().get('timing_block',{}).get('status') not in ('done','failed'):
         yield 'timing_block',1.50,[],'timing_block.py','timing';return
     for key in lock['checkpoints']:
         n,ck=key.split('/')
         yield 'eval_'+n,.65,['--run',n,'--checkpoint',ck],'evaluate_modern.py','eval'
+    receipts=read()
+    if all(receipts.get('eval_'+n,{}).get('status')=='done' for n in lock['selection']):
+        yield 'diagnostics',.40,[],'diagnostics.py','eval'

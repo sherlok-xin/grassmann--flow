@@ -11,7 +11,13 @@ def main():
             identity=None
             for job,h,opts,script,_ in timing(promotion()):
                 b.check()
-                if not idle(a.gpu):raise RuntimeError('card occupied between stages; do not mix hardware')
+                # A released card can still be above the admission temperature.
+                # Wait within the same allocation and never switch to another card.
+                cooling=time.time()
+                while not idle(a.gpu):
+                    b.check()
+                    if time.time()-cooling>120:raise RuntimeError('card unavailable between stages')
+                    time.sleep(5)
                 start=time.time()
                 with (OUT/'logs'/f'{job}.log').open('x') as log:
                     subprocess.run([sys.executable,'-u',str(HERE/script),'--gpu',str(a.gpu),'--max-hours',str(a.max_hours),*map(str,opts)],

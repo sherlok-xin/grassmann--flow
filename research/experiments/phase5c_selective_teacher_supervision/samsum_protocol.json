@@ -1,0 +1,17 @@
+{
+  "seed": 42,
+  "targets": 144000,
+  "every": 72000,
+  "short": 36000,
+  "ce_pilot_initial": 1.3921936213935948,
+  "ce_pilot_selected": 1.3723518346806676,
+  "pilot_rate": 111.72647276159881,
+  "pilot_selected_step": 115,
+  "test_access": false,
+  "lr": 5e-06,
+  "clip": 1,
+  "temperature": 1.0,
+  "kd_lambda": 0.25,
+  "primary_lambda": 1.0,
+  "checkpoint_selection": "minimum dev NLL including S0; earliest ties"
+}

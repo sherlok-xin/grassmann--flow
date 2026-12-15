@@ -1,5 +1,6 @@
 """CPU double oracle, real torch AdamW trajectory and boundary tests. No assets."""
-import copy, json
+import copy, json, sys
+from pathlib import Path
 import torch
 from selective import token_loss
 
@@ -8,7 +9,7 @@ def main():
     net=torch.nn.Sequential(torch.nn.Linear(7,23),torch.nn.SiLU(),torch.nn.Linear(23,101))
     models=[net,copy.deepcopy(net)]
     opts=[torch.optim.AdamW(m.parameters(),lr=5e-6,weight_decay=.01) for m in models]
-    errs=dict(value=0.,gradient=0.,parameter=0.,gold_gradient=0.)
+    errs=dict(value=0.,gradient=0.,parameter=0.,gold_gradient=0.,tail_gradient=0.)
     for step in range(16):
         x=torch.randn(41,7);t=torch.randn(41,101,requires_grad=True);y=torch.randint(101,(41,))
         vals=[];grads=[]
@@ -35,11 +36,21 @@ def main():
                 g=torch.autograd.grad(parts['kd'].sum(),s)[0]
                 errs['gold_gradient']=max(errs['gold_gradient'],float((g[ix,y]-(a-b)*I).abs().max()))
                 if mode=='gate': assert (g[~I]==0).all()
+                if mode!='gate':
+                    # The extra signal when teacher target probability is lower.
+                    weight=1-(a if mode=='decomposed' else b)
+                    d=weight[:,None]*(tail[0].detach()-tail[1])
+                    dg=g[mask].view_as(d)[~I]-d[~I]
+                    if dg.numel():errs['tail_gradient']=max(errs['tail_gradient'],float(dg.abs().max()))
     for mode in ('gate','keep_mass','decomposed','current','dkd','aekt'):
         s=torch.tensor([[100.,0.,-100.],[-100.,0.,100.],[1.,2.,1.]],requires_grad=True)
         ll,_=token_loss(s,s.detach().flip(1),torch.zeros(3,dtype=torch.long),mode=mode)
         assert torch.isfinite(ll).all() and torch.isfinite(torch.autograd.grad(ll.sum(),s)[0]).all()
-    assert errs['value']<1e-5 and max(errs[k] for k in ('gradient','parameter','gold_gradient'))<2e-6,errs
-    print(json.dumps(dict(torch=torch.__version__,cpu_adamw_steps=16,max_abs=errs,tests='passed')))
+    assert errs['value']<1e-5 and max(errs[k] for k in ('gradient','parameter','gold_gradient','tail_gradient'))<2e-6,errs
+    result=dict(torch=torch.__version__,cpu_adamw_steps=16,max_abs=errs,tests='passed')
+    if '--save' in sys.argv:
+        with (Path(__file__).resolve().parents[1]/'formula_check.json').open('x') as f:
+            f.write(json.dumps(result,indent=2)+'\n')
+    print(json.dumps(result))
 
 if __name__=='__main__': main()

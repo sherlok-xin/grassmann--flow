@@ -1,0 +1,12 @@
+{
+  "torch": "2.6.0a0+df5bbc09d1.nv24.11",
+  "cpu_adamw_steps": 16,
+  "max_abs": {
+    "value": 1.430511474609375e-06,
+    "gradient": 1.862645149230957e-09,
+    "parameter": 9.313225746154785e-10,
+    "gold_gradient": 1.4795327858696528e-08,
+    "tail_gradient": 6.826355181122068e-08
+  },
+  "tests": "passed"
+}
