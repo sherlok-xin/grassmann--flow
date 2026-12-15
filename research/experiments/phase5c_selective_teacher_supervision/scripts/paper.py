@@ -15,6 +15,24 @@ def tab(name,fmt,header,rows):
     tex(name,'\n'.join([r'\begin{tabular}{@{}'+fmt+r'@{}}\toprule',row(header),r'\midrule',
         *[row(r) if r else r'\midrule' for r in rows],r'\bottomrule\end{tabular}']))
 def score(x):return f'{float(x):.5f}'
+def overlap(e):
+    def counts(t,ref):
+        row=e.breadth[t,ref]
+        return tuple(f"{row[k]:,}" for k in ['all_nll_win','nll_docs','common_nll_win','gen_docs',
+            'nll_win_rouge_win','nll_win_rouge_tie','nll_win_rouge_loss'])
+    w,n,a,b,i,j,k=counts('smol','atkd')
+    text=(f'Current has lower NLL than ATKD on {w} of {n} Smol documents. Among the {b} documents '
+          f'also used for generation, {a} have lower NLL. On these {a}, ROUGE-L is higher on {i}, '
+          f'equal on {j} and lower on {k}. These are paired counts after averaging each document '
+          'over seeds. A tie in overlap does not imply identical text.')
+    if ('samsum','gate') in e.breadth:
+        text+=' For Current versus Gate, the corresponding counts (lower NLL on the generation subset; higher, equal, lower overlap within that group) are '
+        parts=[]
+        for t in TASK:
+            _,_,a,b,i,j,k=counts(t,'gate')
+            parts.append(f'{a}/{b}; {i}, {j}, {k} on '+TASK[t])
+        text+=' and '.join(parts)+'.'
+    tex('overlap',text)
 def diff(x):return f'${float(x):+.5f}$'
 def ci(a):return f"$[{a['lower_doc_ci']:+.4f},{a['upper_doc_ci']:+.4f}]$"
 
@@ -171,7 +189,16 @@ def report(e,folder,final,cost,train,total,diag):
         if v['seed']=='mean' and v['method']=='current':
             lines.append(f"|{TASK[v['task']]}|{LABEL[v['reference']]}|{v['nll_gain']:+.6f} ± {v['sample_sd']:.6f}|{v['better_nll']}/3|{v['delta_rouge']:+.6f} [{v['lower_doc_ci']:+.6f}, {v['upper_doc_ci']:+.6f}]|{v['better_rouge']}/3|")
     lines+=['','Smol 原测试集已曝光。相对 ATKD 的似然差不能推广为稳定生成优势；独立参考仍有更低 NLL。Qwen A 的均值权重与置换，以及 WT2、TinyStories 是不同协议的探索性开发集结果，不并入主表。']
+    lines+=['','逐文档核验（描述性）：每篇先在三个配对种子上平均，再按同一文档对齐指标。分数持平不是文本相同。完整交叉计数见 `document_crosswalk.csv`。']
+    for (t,m),r in e.breadth.items():
+        if m not in ('atkd','gate','dkd','aekt'):continue
+        lines+=['',f"{TASK[t]} 对 {LABEL[m]}：全部文档中 {r['all_nll_win']}/{r['nll_docs']} 篇 NLL 更低。在也做生成的 {r['gen_docs']} 篇中，{r['common_nll_win']} 篇 NLL 更低，其中 ROUGE-L 升 / 平 / 降分别为 {r['nll_win_rouge_win']} / {r['nll_win_rouge_tie']} / {r['nll_win_rouge_loss']}。"]
     if final:
+        thermal=csvrows(folder/'timing_health.csv')
+        warm=sum(r.get('sw_thermal')=='Active' for r in thermal)
+        hot=sum(r.get('hw_thermal')=='Active' for r in thermal)
+        valid=sum(bool(r.get('temp_C')) for r in thermal)
+        lines+=['',f'同卡计时期间（含初始化）约每 2 秒读取硬件状态：{valid}/{len(thermal)} 次有效，软件限温 {warm} 次，硬件限温 {hot} 次。保留所有时段；连续短测不能消除热状态、运行顺序和共享主机波动。']
         for t in TASK:
             scr=load(EXP/f'{t}_confirmation.json');g=e.pair(t,'current','gate')[-1]
             n=e.pair(t,'current',scr['mode'])[-1];ce=e.pair(t,'current','ce')[-1]
@@ -194,7 +221,7 @@ def main():
     if final:
         assert all(r['status']!='running' for r in read().values()),'ledger still active'
         e.fresh()
-    e.compare();e.publish(folder)
+    e.compare();e.publish(folder);overlap(e)
     train,total=ledger(folder);optimization(folder)
     if final:
         cost=times(folder);diag=diagnostic_table(folder);timing_table(cost);interpretation(e,cost,diag)

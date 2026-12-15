@@ -39,31 +39,31 @@
     },
     {
       "page": 7,
-      "characters": 2821,
-      "blocks": 10,
-      "tables": 4
-    },
-    {
-      "page": 8,
-      "characters": 2072,
+      "characters": 2875,
       "blocks": 11,
       "tables": 3
     },
     {
+      "page": 8,
+      "characters": 2125,
+      "blocks": 10,
+      "tables": 4
+    },
+    {
       "page": 9,
-      "characters": 2785,
-      "blocks": 6,
+      "characters": 2789,
+      "blocks": 7,
       "tables": 0
     },
     {
       "page": 10,
-      "characters": 3121,
+      "characters": 3118,
       "blocks": 7,
       "tables": 0
     },
     {
       "page": 11,
-      "characters": 2415,
+      "characters": 2771,
       "blocks": 7,
       "tables": 4
     },
@@ -74,7 +74,7 @@
       "tables": 2
     }
   ],
-  "pdf_sha256": "4248796ebf48dc40e9f01b5d5a8e5d6b8be3b5cdc42e347efe8d360963b4949f",
+  "pdf_sha256": "9a3b5372ae48bb4aeaa44aa2b37c6dac51f309ea42a28765fa8bf850dce5f975",
   "inspection": "Automated page renders, text bounds and cross-references. Not a human sign-off.",
   "underfull": 0,
   "references": 16

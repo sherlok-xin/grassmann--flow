@@ -130,6 +130,10 @@ In the original comparison, ordinary KD has higher test NLL than CE for every st
 
 Current also has lower NLL than ATKD for all three seeds. On ROUGE-L it exceeds ATKD only for seed 42, and the paired document interval for the mean difference includes zero (Table~\ref{tab:effect}). This discrepancy is not surprising: NLL scores every change to reference probability, whereas greedy generation changes only when an argmax changes along the generated prefix. No overlap metric here establishes factual accuracy.
 
+\paragraph{Do the gains coincide on the same documents?}
+\input{tables/overlap}
+This descriptive check was motivated by the known Smol scores. It does not enter model selection.
+
 \begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{3pt}
 \caption{Current relative to each reference. Positive values favor Current. Wins count positive NLL gains over three seeds; SD is across paired gains. The 95\% document interval applies to the ROUGE-L difference, not NLL.}\label{tab:effect}
 \input{tables/effects}

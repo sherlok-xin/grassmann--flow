@@ -5,8 +5,8 @@ from evidence import EXP, OUT, ROOT, PAPER, HERE, read, load, endpoints, sha
 
 BRANCH='research/phase5c-selective-supervision'
 DECISIONS='smol_screen.json smol_confirmation.json samsum_screen.json samsum_confirmation.json promotion.json modern_test_lock.json'.split()
-TABLE_NAMES='abstract_end checks conclusion contrast controls diagnostic effects filter forks generation human legacy numbers optimization samsum screen smol timing'.split()
-RESULTS='SUMMARY_ZH.md budget.csv diagnostics.csv evidence_index.csv optimization.csv paired_effects.csv pdf_qa.json results_multiseed.csv timing.csv timing_blocks.csv'.split()
+TABLE_NAMES='abstract_end checks conclusion contrast controls diagnostic effects filter forks generation human legacy numbers optimization overlap samsum screen smol timing'.split()
+RESULTS='SUMMARY_ZH.md budget.csv diagnostics.csv document_crosswalk.csv evidence_index.csv optimization.csv paired_effects.csv pdf_qa.json results_multiseed.csv timing.csv timing_blocks.csv timing_health.csv'.split()
 
 def git(*args):
     return subprocess.check_output(['git',*args],cwd=ROOT,text=True,timeout=120,env=dict(os.environ,GIT_TERMINAL_PROMPT='0')).strip()

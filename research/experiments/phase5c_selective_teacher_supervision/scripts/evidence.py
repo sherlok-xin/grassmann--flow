@@ -28,6 +28,7 @@ def verify(x,y):
 class Evidence:
     def __init__(self):
         self.rows={};self.docs={};self.paired=[];self.ids={};self.sources=[];self.cases=[]
+        self.doc_loss={};self.breadth={}
     def ingest(self,task,method,seed,name,ck,legacy=None):
         base=OUT.parent/'phase5b' if legacy else OUT
         ev=base/'modern_evaluation'/(name+'_'+ck[:-3]);s=load(ev/'summary.json')
@@ -47,6 +48,7 @@ class Evidence:
         rouge=np.array([r['rougeL'] for r in gen]);verify(value,s['test_nll']);verify(rouge.mean(),s['rougeL'])
         key=(task,method,seed);assert key not in self.rows
         self.docs[key]=rouge
+        self.doc_loss[key]=np.array([r['nll_sum'] for r in nll],dtype=np.float64)
         for item in gen[:3]:self.cases.append(dict(task=task,method=method,seed=seed,**item))
         self.sources.append(dict(run=name,evaluation=str(ev.relative_to(ROOT)),checkpoint_sha256=s['checkpoint_sha256'],
             lock_sha256=sha(lock),generation_sha256=sha(ev/'generations.jsonl'),nll_sha256=sha(ev/'test_nll_documents.json')))
@@ -102,6 +104,11 @@ class Evidence:
                     rd=self.array(t,m,'rougeL')-self.array(t,ref,'rougeL')
                     doc=np.stack([self.docs[t,m,i]-self.docs[t,ref,i] for i in SEEDS])
                     assert np.allclose(rd,doc.mean(axis=1),atol=1e-12,rtol=0)
+                    if m=='current':
+                        lengths=np.array(self.ids[t][1]);assert np.all(lengths>0)
+                        sums=np.stack([self.doc_loss[t,ref,i]-self.doc_loss[t,m,i] for i in SEEDS])
+                        assert np.allclose(sums.sum(1)/lengths.sum(),delta,atol=1e-11,rtol=0)
+                        self.breadth[t,ref]=document_crosswalk(t,ref,lengths,sums.mean(0),doc.mean(0))
                     for j,seed in enumerate([*SEEDS,'mean']):
                         avg=seed=='mean';v=doc.mean(axis=0) if avg else doc[j]
                         lo,hi=np.quantile(v[draws].mean(axis=1),[.025,.975])
@@ -118,8 +125,27 @@ class Evidence:
         writecsv(folder/'results_multiseed.csv',list(self.rows.values()))
         writecsv(folder/'paired_effects.csv',self.paired)
         writecsv(folder/'evidence_index.csv',self.sources)
+        writecsv(folder/'document_crosswalk.csv',list(self.breadth.values()))
         # Text and token IDs remain under ignored outputs, never in compact tables.
         (OUT/('cases_'+folder.name+'.jsonl')).write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in self.cases))
+
+def document_crosswalk(task,ref,lengths,sums,rouge):
+    """Fixed-checkpoint descriptive counts; never treat seed-document pairs as IID."""
+    n=len(rouge);per_doc=sums/lengths;eps=1e-12
+    assert 0<n<=len(lengths) and np.isfinite(per_doc).all() and np.isfinite(rouge).all()
+    def groups(x):return {'win':x>eps,'tie':np.abs(x)<=eps,'loss':x< -eps}
+    out=dict(task=task,reference=ref,method='current',seeds=len(SEEDS),tie_tolerance=eps,
+             nll_docs=len(lengths),gen_docs=n,median_doc_gain=float(np.median(per_doc)),
+             common_token_gain=float(sums[:n].sum()/lengths[:n].sum()))
+    mask=groups(per_doc);rg=groups(rouge)
+    for k,v in mask.items():
+        out['all_nll_'+k]=int(v.sum());out['common_nll_'+k]=int(v[:n].sum())
+        out['common_rouge_'+k]=int(rg[k].sum())
+        for q,r in rg.items():out['nll_'+k+'_rouge_'+q]=int(np.count_nonzero(v[:n]&r))
+        assert sum(out['nll_'+k+'_rouge_'+q] for q in rg)==out['common_nll_'+k]
+    assert sum(out['common_nll_'+k] for k in mask)==n
+    assert sum(out['all_nll_'+k] for k in mask)==len(lengths)
+    return out
 
 def ledger(folder):
     jobs=read();rows=[]
@@ -158,6 +184,7 @@ def times(folder):
     stage=lines(OUT/'timing_windows.jsonl')
     assert [r['job'] for r in stage]==[v[0] for v in timing(load(EXP/'promotion.json')['promote'])]
     assert len({r['card'] for r in stage})==1 and read()['timing_block']['status']=='done'
+    writecsv(folder/'timing_health.csv',[dict(arm=item['job'][5:],**sample) for item in stage for sample in item['samples']])
     blocks=[];cost={};plans=set()
     for item in stage:
         job=item['job'];run=summary(job);cfg=run['config'];plans.add(cfg['identity']['plan_sha256'])

@@ -1,0 +1,5 @@
+task,reference,method,seeds,tie_tolerance,nll_docs,gen_docs,median_doc_gain,common_token_gain,all_nll_win,common_nll_win,common_rouge_win,nll_win_rouge_win,nll_win_rouge_tie,nll_win_rouge_loss,all_nll_tie,common_nll_tie,common_rouge_tie,nll_tie_rouge_win,nll_tie_rouge_tie,nll_tie_rouge_loss,all_nll_loss,common_nll_loss,common_rouge_loss,nll_loss_rouge_win,nll_loss_rouge_tie,nll_loss_rouge_loss
+smol,ce,current,3,1e-12,3322,512,0.0054402734982158885,0.0058948802937126244,2120,341,246,174,54,113,0,0,82,0,0,0,1202,171,184,72,28,71
+smol,kd,current,3,1e-12,3322,512,0.007591056687879427,0.006522184222605948,2490,398,216,170,111,117,0,0,142,0,0,0,832,114,154,46,31,37
+smol,A,current,3,1e-12,3322,512,-0.00035687683292625613,-0.0002485608715727656,1521,235,138,60,121,54,0,0,260,0,0,0,1801,277,114,78,139,60
+smol,atkd,current,3,1e-12,3322,512,0.006965559364384056,0.0034496227365657,2254,368,194,141,105,122,0,0,139,0,0,0,1068,144,179,53,34,57

@@ -11,6 +11,10 @@
 
 Smol 原测试集已曝光。相对 ATKD 的似然差不能推广为稳定生成优势；独立参考仍有更低 NLL。Qwen A 的均值权重与置换，以及 WT2、TinyStories 是不同协议的探索性开发集结果，不并入主表。
 
+逐文档核验（描述性）：每篇先在三个配对种子上平均，再按同一文档对齐指标。分数持平不是文本相同。完整交叉计数见 `document_crosswalk.csv`。
+
+Smol 对 ATKD：全部文档中 2254/3322 篇 NLL 更低。在也做生成的 512 篇中，368 篇 NLL 更低，其中 ROUGE-L 升 / 平 / 降分别为 141 / 105 / 122。
+
 新任务尚未完成；不报告新测试结果。SAMSum 的开发预算见 samsum_protocol.json。
 
 `CLIP_SATURATION_WARNING`：按更新比例记录，不等于非有限或失败。不要将重度裁剪结果解释为优化中性。逐种子数值见 results_multiseed.csv；配对差和文档区间见 paired_effects.csv；证据哈希、选点和实际计费见 evidence_index.csv、optimization.csv、budget.csv。
