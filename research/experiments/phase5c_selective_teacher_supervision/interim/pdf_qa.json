@@ -1,0 +1,81 @@
+{
+  "stage": "interim",
+  "pages": [
+    {
+      "page": 1,
+      "characters": 2586,
+      "blocks": 7,
+      "tables": 0
+    },
+    {
+      "page": 2,
+      "characters": 2364,
+      "blocks": 15,
+      "tables": 0
+    },
+    {
+      "page": 3,
+      "characters": 2605,
+      "blocks": 12,
+      "tables": 0
+    },
+    {
+      "page": 4,
+      "characters": 2699,
+      "blocks": 9,
+      "tables": 0
+    },
+    {
+      "page": 5,
+      "characters": 2725,
+      "blocks": 7,
+      "tables": 1
+    },
+    {
+      "page": 6,
+      "characters": 2622,
+      "blocks": 9,
+      "tables": 2
+    },
+    {
+      "page": 7,
+      "characters": 2821,
+      "blocks": 10,
+      "tables": 4
+    },
+    {
+      "page": 8,
+      "characters": 2072,
+      "blocks": 11,
+      "tables": 3
+    },
+    {
+      "page": 9,
+      "characters": 2785,
+      "blocks": 6,
+      "tables": 0
+    },
+    {
+      "page": 10,
+      "characters": 3121,
+      "blocks": 7,
+      "tables": 0
+    },
+    {
+      "page": 11,
+      "characters": 2415,
+      "blocks": 7,
+      "tables": 4
+    },
+    {
+      "page": 12,
+      "characters": 929,
+      "blocks": 7,
+      "tables": 2
+    }
+  ],
+  "pdf_sha256": "4248796ebf48dc40e9f01b5d5a8e5d6b8be3b5cdc42e347efe8d360963b4949f",
+  "inspection": "Automated page renders, text bounds and cross-references. Not a human sign-off.",
+  "underfull": 0,
+  "references": 16
+}
