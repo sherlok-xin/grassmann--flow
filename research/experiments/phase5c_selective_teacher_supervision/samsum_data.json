@@ -1,0 +1,95 @@
+{
+  "dataset": "SAMSum",
+  "source": "https://arxiv.org/src/1911.12237v2/anc/corpus.7z",
+  "archive_sha256": "a97674c66726f66b98a08ca5e8868fb8af9d4843f2b05c4f839bc5cfe91e8899",
+  "license": "CC BY-NC-ND 4.0; local research only; never redistribute records",
+  "original_split_hashes": {
+    "test": "eb5ac232d04982fdf70766b10bd07223732d8de0b817a0ab2a30a79ea99a693a",
+    "val": "f291b34ea2a851c4fd67bc9e1c05003f0dde2c2ae1a501ba733b9d97b6166349",
+    "train": "c0df0898ad4322462cb73959f0ca820b31c4dc27e44b1ef64fbc34f7e12f1cb5"
+  },
+  "mirror": "knkarthick/samsum@6b929ff10edec703164e3ddb2e94aae058c9ab5f",
+  "equal_by_id_and_whitespace_normalized_pair": {
+    "test": {
+      "equal_nonempty_rows": 819,
+      "mirror_sha256": "0c1da58c77766d5eefaf89ee6c48133481df0730d706bcf826d01efd274d5e13"
+    },
+    "val": {
+      "equal_nonempty_rows": 818,
+      "mirror_sha256": "f0a4cdcf1805340829a5a5d48677d8c07921f622766a47cef67916cd4f8acf9b"
+    },
+    "train": {
+      "equal_nonempty_rows": 14731,
+      "mirror_sha256": "8e1c74de2bd749e62b0bf218b2f0c9f5d25b8ecec605327065c2abe3c458f040"
+    }
+  },
+  "files": {
+    "test": {
+      "path": "outputs/phase5c/samsum/test.npz",
+      "sha256": "0f2193cb2ad5d134059756c3e2f12646df98197915bacb10fe16a1b6ae8eb5f8",
+      "records_path": "outputs/phase5c/samsum/test.jsonl",
+      "records_sha256": "ad0987ed10f3a9cdc030c125ccc734d32c572421ff1b022bc0c5470e8eccec39",
+      "examples": 801,
+      "unique_response_targets": 20696
+    },
+    "dev": {
+      "path": "outputs/phase5c/samsum/dev.npz",
+      "sha256": "f5dd1684d47d6e3641c27d017d3d2f42fb1b7fe6eb10e100df8823a3dee8e7ce",
+      "records_path": "outputs/phase5c/samsum/dev.jsonl",
+      "records_sha256": "313f2070bb226dda10ff0487e7dfd6ea7dc6589bf6a13daf061f79acd3d1b4eb",
+      "examples": 797,
+      "unique_response_targets": 20892
+    },
+    "teacher": {
+      "path": "outputs/phase5c/samsum/teacher.npz",
+      "sha256": "e8170a0d37cd8377adf5f3248ab2c63c779a4e2c5553b71bd24a8ad38414b61b",
+      "records_path": "outputs/phase5c/samsum/teacher.jsonl",
+      "records_sha256": "8d80318db2a383772cd1e590e439e9532dc83789b0d529b4d6709e8180eb15fc",
+      "examples": 13925,
+      "unique_response_targets": 364161
+    },
+    "continuation": {
+      "path": "outputs/phase5c/samsum/continuation.npz",
+      "sha256": "f32cae5b1e002ab2235449f7ed8357bad9ed0731750a49c4c9ac3556704ff469",
+      "records_path": "outputs/phase5c/samsum/continuation.jsonl",
+      "records_sha256": "6a17a969d7ce68038527dafa706b3fd9915a2a1ead40ee44271f459221793c82",
+      "examples": 10463,
+      "unique_response_targets": 273189
+    },
+    "preparation": {
+      "path": "outputs/phase5c/samsum/preparation.npz",
+      "sha256": "7ae1b6ee8c41530dfa866d65c009c6d1f3f3f9bdd83bacf8bee12a900e5297c0",
+      "records_path": "outputs/phase5c/samsum/preparation.jsonl",
+      "records_sha256": "b97810da568f035ef72f60d64818bca143029a9bae65c7c4cb48dc51aec48193",
+      "examples": 3462,
+      "unique_response_targets": 90972
+    }
+  },
+  "filters": {
+    "test": {
+      "raw": 819,
+      "kept": 801,
+      "over512": 18
+    },
+    "val": {
+      "raw": 818,
+      "kept": 797,
+      "normalized_duplicate": 4,
+      "over512": 17
+    },
+    "train": {
+      "raw": 14732,
+      "kept": 13925,
+      "over512": 228,
+      "normalized_duplicate": 576,
+      "short": 2,
+      "empty": 1
+    }
+  },
+  "sequence_length": 512,
+  "response_end_token_id": 151645,
+  "pad_token_id": 151643,
+  "dedup": "NFKC lowercase word-normalized source, test before dev before train; unique original IDs. Not semantic deduplication.",
+  "partition": "teacher: retained train; preparation: first 64 hash bits mod 4 = 0; continuation: remainder",
+  "tokenizer": "both Qwen tokenizers and example token IDs checked; mask all but response and im_end; no truncation"
+}
