@@ -13,19 +13,15 @@
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.1}
 \mainmatter
-\title{When the Student Is More Confident:\texorpdfstring{\\}{ }Which Teacher Signals Should We Keep?}
-\titlerunning{Which Teacher Signals Should We Keep?}
+\title{When the Student Is More Confident:\texorpdfstring{\\}{ }Should Distillation Stop at That Token?}
+\titlerunning{Should Distillation Stop at That Token?}
 \author{Anonymous Authors}
 \authorrunning{Anonymous Authors}
 \institute{Author information withheld for review}
 \maketitle
 \begin{abstract}
-When a student assigns the reference token more probability than its teacher does, ordinary distillation pushes down the corresponding logit. A simple remedy is to skip distillation at that position. We ask whether the teacher still provides useful information about alternative tokens. We compare skipping with a correction that preserves the conditional teacher distribution over alternatives. At fixed logits the two objectives have exactly the same reference-logit derivative. Their difference isolates a zero-sum gradient on the alternatives. In an existing three-seed Qwen3 summarization experiment with synthetic references, correction reduces test NLL by \SmolCE{} nats per target relative to cross-entropy and by \SmolAT{} relative to an ATKD adaptation. The latter comparison does not give a consistent ROUGE-L advantage.
-\ifcomplete
+When a student assigns the reference token more probability than its teacher does, the distillation term opposes the label on that logit. Should the student ignore the teacher entirely at that position? We compare a token gate with a correction that retains the relative probabilities of alternative tokens. At the same student state, both losses have the same derivative on the reference logit. We show why their updates can still change the reference probability in either direction. We test this distinction in warm-start summarization with Qwen3 models and three paired student preparations per task.
 \input{tables/abstract_end}
-\else
-This interim report includes the human-reference continuation pilot and numerical checks. The direct gating comparison and the full human-reference evaluation are still in progress; the existing scores do not settle whether retaining alternatives helps.
-\fi
 \keywords{knowledge distillation, conditional distributions, summarization, selective supervision}
 \end{abstract}
 
@@ -36,7 +32,12 @@ This distinction matters during supervised continuation. Cross-entropy (CE) alre
 
 We therefore make the gate the central control. At positions where the teacher is at least as confident in the reference, both methods use ordinary KD. Elsewhere, the gate removes KD, while the correction retains a conditional KL weighted by the probability mass that the student leaves for alternatives. Both use the same teacher and the same student forward pass. Comparing their training runs measures the effect of this difference as the models evolve, not the causal effect of any one token.
 
-We study a synthetic-reference subset of SmolTalk2 and a filtered official split of SAMSum with human-written summaries. We separate teacher-forced likelihood from overlap under greedy generation. The distinction is consequential here: a small and reproducible reduction in token loss may not change a decoded sequence. We also measure the price of obtaining the correction from an independent CE trajectory instead of the current training forward.
+On two summarization tasks, a comparison with CE alone would suggest the same answer: use the correction. The matched gate changes that conclusion (Fig.~\ref{fig:paired}). On SmolTalk2 with synthetic references, retaining the conditional distribution helps in every pair. On SAMSum with human-written references, dropping it gives lower test loss in every pair. The differences are small and the tasks also differ in teacher adaptation, source material and budget. We therefore ask what the comparison establishes within each task, and whether it carries over to generated summaries.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\linewidth]{figures/paired.pdf}
+\caption{Positive differences favor the first method. Diamonds show paired means, circles show three student preparations, and bars show 95\% document bootstrap intervals conditional on the checkpoints. Current retains conditional supervision; Gate drops it. The last row for each task isolates this choice.}\label{fig:paired}
+\end{figure}
 
 \section{Which Part of the Teacher Distribution Changes?}
 \label{sec:method}
@@ -68,7 +69,16 @@ At identical logits, all three rules have derivative $a-1+\lambda I(a-b)$ with r
 \end{equation}
 It sums to zero across alternatives and has $\ell_1$ norm at most $2\lambda(1-a)$. A high frequency of corrections need not imply a large remaining signal. The conditional distributions may already agree, or the student may leave little mass outside $y$. Keep-mass scales the same direction by $(1-b)/(1-a)$ on these positions. Appendix~\ref{app:proof} connects the rule to a KL projection and to adaptive CE/KD weighting.
 
-These statements hold before the optimizer acts and at a common student state. A gradient that vanishes on the reference logit can change that logit through shared parameters. Clipping and accumulated moments change subsequent updates. Students trained with different losses can also disagree about which positions satisfy $a>b$. None of the identities guarantees improvement in training loss, held-out likelihood or generation.
+\subsection{Equal logit derivatives need not protect the reference}
+Even if we could update each logit independently, a zero increment on $z_y$ would not fix $s_y$. Consider the extra direction alone at $a>b$, and let $f(\eta)=\log\mathrm{softmax}(z-\eta\Delta g)_y$. Differentiating the log normalizer gives
+\begin{equation}
+ f'(0)=s^\top\Delta g
+ =\lambda(1-a)^2\langle\bar s,\bar s-\bar t\rangle .
+ \label{eq:slope}
+\end{equation}
+If the teacher puts enough conditional mass on the alternatives the student already favors, the inner product is negative. In that case $f(\eta)<f(0)$ for every $\eta>0$, since $f$ is concave. With $s=(0.5,0.375,0.125)$, $y=1$ and $\lambda=1$, teachers $(0.4,0.54,0.06)$ and $(0.4,0.3,0.3)$ give slopes of $-0.01875$ and $+0.03125$, respectively. The gate decision and reference derivative are identical in these examples.
+
+This calculation concerns the isolated direction, not the full CE update. In a network the logits also share parameters. Clipping, optimizer moments and later gate decisions can differ across trajectories. Equation~\ref{eq:slope} is not a predictor of final performance.
 
 \section{Related Objectives and Comparators}
 \subsection{Decoupling target and non-target supervision}
@@ -82,7 +92,7 @@ Only the multiplier of the log ratio is detached; the student in the logarithm r
 \subsection{Selective language-model distillation}
 The earlier Smol screen included two language-model baselines. ATKD~\cite{atkd} divides tokens by teacher uncertainty. In our implementation the upper half, including ties at the median of $1-b$ in the optimizer batch, receives both KL terms; the other group receives only conditional KL. We add separately averaged group losses with weights 0.8 and 0.2, respectively. ToDi~\cite{todi} instead interpolates vocabulary-wise forward and reverse contributions. We use a detached sigmoid of $\log t_v-\log s_v$ with unit slope as the forward weight and its complement for the reverse term. We report our own finite screen, not the original benchmark scores.
 
-CaRE-KD~\cite{care} adapts divergence direction and includes a separate Revival mechanism in its full design. Bernoulli on-policy distillation~\cite{opd} studies confidence on student rollouts. Neither a change of divergence direction nor a change of prefix distribution is required to test Eq.~\ref{eq:extra}. We therefore spend the new comparison budget on DKD and AEKT-NS. We make no performance claim against the two untested methods. The distinction we examine is narrower than the general idea of separating target and non-target knowledge: what does retaining alternatives add after matching the reference-logit derivative?
+CaRE-KD~\cite{care} adapts divergence direction and adds a batch-level rejection mechanism. Bernoulli on-policy distillation~\cite{opd} studies confidence on student rollouts. We keep both the forward divergence and the reference prefix fixed. Task-preserving distillation~\cite{yuan2026} studies conditional learning subject to preserving individual class margins. Our floor constrains one probability in the detached target, not the margins of the updated student. Equation~\ref{eq:slope} explains why these constraints differ. Our contribution is the matched comparison in autoregressive summarization, not the idea of separating non-target knowledge. We do not benchmark these three methods.
 
 \section{Paired Summarization Experiments}
 \subsection{Data and supervision}
@@ -118,6 +128,8 @@ We use development NLL for all new choices and lock checkpoint hashes before new
 
 For generation we use the first 512 Smol documents in the original hash order and all retained SAMSum test documents. Decoding is greedy with a limit of 128 new tokens and stops on the response-end or end-of-text marker. We report mean document ROUGE-L F1 on $[0,1]$ with Porter stemming~\cite{rouge}. We resample document IDs jointly for both methods and all seeds, taking percentile limits from 2,000 paired resamples. These intervals condition on the trained models; they do not quantify uncertainty across training runs. We count empty decoded strings and cap hits without a stop marker separately. Length excludes the final stop marker. Historical generations without token IDs do not support exact length or cap statistics.
 
+For the exploratory NLL intervals in Fig.~\ref{fig:paired}, we resample all test document IDs within task and divide the summed loss difference by the resampled target count. We average over matched seeds inside each draw. The unit is a document, not a token or a seed--document pair. We added these intervals after inspecting the test means.
+
 \section{Likelihood and Generation on Synthetic References}
 The Smol teacher has development NLL \SmolTeacher{}, worse than the seed-42 student start (\SmolStart{}) and CE endpoint (\SmolCEDev{}). Teacher size is therefore a poor substitute for measuring performance in this setting. At the same time, CE improves substantially over the start, so we are not testing a regime where all further training is unnecessary.
 
@@ -149,9 +161,10 @@ Define $w=(u-b)/(1-b)$. The gradient of Current is the gradient of a CE term wei
 
 Weighted CE underperforms CE on test NLL (Table~\ref{tab:controls}). With additional teacher adaptation, teacher development NLL improves to \SmolPlus{}, still higher than the CE student value. Current again has lower test NLL than ordinary KD. The relative order in this pair survives the change, but the change affects training exposure as well as teacher quality. Neither result identifies a general effect of teacher strength.
 
-\ifcomplete
 \section{Does Retaining Alternative Tokens Help?}
 \input{tables/contrast}
+\input{tables/matched}
+\ifdiagnostic\input{tables/second}\fi
 \begin{table}[t]\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \caption{SAMSum test results. The columns match Table~\ref{tab:smol}; hours include continuation startup, selection and checkpoint writes, excluding shared preparation and evaluation.}\label{tab:samsum}
 \input{tables/samsum}
@@ -160,6 +173,11 @@ Weighted CE underperforms CE on test NLL (Table~\ref{tab:controls}). With additi
 \subsection{Human-written dialogue summaries}
 Development NLL is \HumanTeacher{} for the selected teacher, \HumanStart{} for the average start and \HumanCE{} for the average CE continuation. On test the teacher and average start score \HumanTeacherTest{} and \HumanStartTest{}, respectively. Tables~\ref{tab:samsum} and~\ref{tab:gen} report the paired results and decoding behavior.
 \input{tables/human}
+
+\paragraph{Could checkpoint selection explain the reversal?}
+\input{tables/midpoint}
+
+\input{tables/stop}
 \begin{table}[t]\centering\scriptsize
 \caption{SAMSum: mean development NLL, selected steps by seed, mean generated token count and percentages of empty and length-capped generations.}\label{tab:gen}
 \input{tables/generation}
@@ -167,44 +185,35 @@ Development NLL is \HumanTeacher{} for the selected teacher, \HumanStart{} for t
 
 \ifdiagnostic
 \begin{table}[t]\centering\small
-\caption{The first 256 development documents by source hash, seed 42. Off is the share with $a>b$; gap is $a-b$. Mass and gradient norms include zeros on open gates. All columns are token averages.}\label{tab:diag}
+\caption{First 256 development documents per task by source hash, seed 42. Off is the fraction with $a>b$; gap is $a-b$. Mass and gradient norms include zeros on open gates. The last fraction conditions on $a>b$.}\label{tab:diag}
 \input{tables/diagnostic}
 \end{table}
-Table~\ref{tab:diag} measures the signal available at fixed checkpoints, not the changes it would have induced during training. The final column replaces $1-a$ by $1-b$ at the same logits, without retraining. Document-weighted counterparts are retained separately.\fi
+Table~\ref{tab:diag} compares fixed checkpoints. Keep L1 replaces $1-a$ by $1-b$ in the extra gradient without retraining. \input{tables/slope}\fi
 
 \section{Cost and Optimization}
-Table~\ref{tab:time} isolates the training loop on a single GPU. We restart from the same Smol checkpoint and the same sixteen optimizer batches. Four warm-up updates precede three consecutive four-update blocks. Timed updates include full gradient and parameter-change logging, computation of any group statistics and cache I/O. Startup, development evaluation and checkpoint saves are outside the block means. This is a short measurement with a shortened schedule, not a projection of wall-clock time to convergence.
+On one RTX 3090, we measured the same sixteen Smol batches from the same checkpoint (Table~\ref{tab:time}). We discarded four warm-up steps and timed three blocks of four. This short schedule includes gradient and update logging, group statistics and cache I/O but excludes startup, validation and checkpoint writes.
 
 \begin{table}[t]\centering\scriptsize
 \caption{Same-device timing. SD is over block means. GiB is peak allocated device memory during training. The last two rows sum the consumer and the indicated share of production; memory is the larger sequential peak.}\label{tab:time}
 \input{tables/timing}
 \end{table}
 
-Pure CE neither computes a teacher or reference forward nor writes a cache. Current costs \CostCE{} times pure CE, \CostKD{} times ordinary KD and \CostA{} times a single use of Independent per update. If three consumers can share one exactly aligned reference, the last ratio becomes \CostReuse{}. Sharing requires the same start, order and optimization plan; three preparation seeds do not meet this requirement. None of these methods changes inference architecture. The archived full Smol runs used CPU snapshots for CE, KD and Independent and cached reference probabilities during CE. Later runs use CUDA snapshots. We use the matched block measurements, not historical hours, to compare computational overhead.
-\else
-\section{Status of the Direct Comparison}
-\label{sec:interim}
-The successful SAMSum CE pilot establishes room for improvement on development data. It does not measure a distillation effect. The paired Gate and new decoupled-loss experiments, human-reference endpoints and common-device timing are not yet available in this draft. We withhold these comparisons rather than substituting a short run or extrapolating earlier timing. Earlier full Smol times include CPU logging and, for CE, cache construction. They are not a measure of pure CE overhead.
-\fi
+Pure CE has no teacher, reference forward or cache. Current took \CostCE{} times as long as CE, \CostKD{} times KD and \CostGate{} times Gate per update. It took \CostA{} times as long as producing and using one Independent reference, or \CostReuse{} times if three consumers share production. Sharing requires identical starts and plans; the three seeds cannot share a reference. Historical CE also wrote a cache, and some runs used CPU rather than GPU snapshots. Only the block timings compare like with like. Inference is unchanged.
 
 \begin{table}[t]\centering\small
 \caption{Optimization diagnostics: mean fraction of clipped updates, preclip gradient norm and actual parameter displacement per step, averaged over preparations.}\label{tab:opt}
 \input{tables/optimization}
 \end{table}
 
-The original Smol arms trigger clipping at every update. We retain the \texttt{CLIP\_SATURATION\_WARNING} flag for arms at or above 95\% in the accompanying records. Table~\ref{tab:opt} separates preclip norms from measured updates. Finite training does not remove this limitation: equal clipping thresholds do not imply equal effective loss scales. We do not attribute an outcome to clipping in the absence of a threshold intervention.
+\input{tables/clip} We retain the \texttt{CLIP\_SATURATION\_WARNING} flag for rates of at least 95\%. Table~\ref{tab:opt} shows why equal thresholds need not imply equal rescaling. Without a threshold intervention we cannot attribute the results to clipping.
 
 \section{Discussion and Limitations}
-The unit of the gating decision is a reference token under teacher forcing. High student confidence can reflect familiarity with a particular wording rather than a correct interpretation of the source. A teacher can also provide a well-calibrated probability for one valid summary while assigning less probability to an equally valid alternative. Measuring agreement on a single reference cannot resolve these ambiguities. A useful check before adopting correction is therefore to compare it with both CE and a whole-token gate, then evaluate generation under the intended decoding rule.
+A confident student may simply recognize the wording of a reference. A teacher may favor a different, equally valid summary. Neither likelihood on one reference nor lexical overlap distinguishes a factual correction from a stylistic change. Human-written references do not provide human judgments of the generated text.
 
-Our comparisons share pretrained weights, tokenization and one adapted teacher per task. This design reduces variation between paired students, but it provides little evidence about variation across teachers. Teacher LoRA and full student adaptation are different interventions. The two datasets differ in domain, exposure and budget as well as annotation. The fixed model pair, short contexts, unequal historical tuning budgets, and repeated use of one test split limit external validity. We report neither a claim of general superiority nor a deployment speedup.
+The main comparisons share pretrained weights, tokenization and one adapted teacher per task. Pairing reduces variation between students but gives little evidence about variation across teachers. The students train all parameters, whereas the teachers train adapters. Both teachers have worse development likelihood than the prepared students. The domains, exposure, budgets and annotation also differ. These results do not establish what a stronger teacher would do, or whether human authorship explains the reversal.
 
 \section{Conclusion}
-\ifcomplete
 \input{tables/conclusion}
-\else
-Matching the reference-logit gradient exposes a specific decision: whether to keep the teacher distribution over alternative tokens. The existing Smol comparisons show a small likelihood gain over CE and ATKD without a separate reference trajectory. They do not establish that Current improves over the simpler gate, nor that the result transfers to human references. Those are the open tests of this interim analysis.
-\fi
 
 \FloatBarrier
 \bibliographystyle{spmpsci}
@@ -238,9 +247,9 @@ Table~\ref{tab:history} reports separate seed-42 development experiments. On Wik
 \end{table}
 On Smol, the batch mean instead hurts Independent. Permuting non-target identities while retaining the reference probability yields selection of the start. This destructive intervention is not ordinary regularization and does not isolate the student-ahead subset. In a separate TinyStories pilot~\cite{tinystories}, Independent ($T=1,\lambda=5$) also selects the start and loses to CE and KD ($T=1,\lambda=0.25$). We do not pool these language-model results with summarization.
 
-\begin{table}[t]\centering\small
+\begin{table}[!htbp]\centering\small
 \caption{WT2: mean control NLL of a CE fork minus that of an Independent fork after each horizon. All states belong to one Independent trajectory.}\label{tab:forks}
 \input{tables/forks}
 \end{table}
-In Table~\ref{tab:forks} the forked AdamW runs share a saved optimizer state and subsequent batches within a pair. The mean sign changes with the horizon. A local benefit relative to a CE fork does not imply a benefit over training CE from the original start. These are correlated states, not independent seeds.
+Each pair of AdamW forks in Table~\ref{tab:forks} shares optimizer state and batches. The mean gain changes sign with horizon. All forks come from one trajectory and do not estimate the gain over CE from the original start.
 \end{document}

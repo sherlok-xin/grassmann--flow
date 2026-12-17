@@ -48,6 +48,7 @@ def launch(gpu,job,script,args,hours,category='train'):
         reserve=round(hours*3600)+30
         charged=sum(x['charge'] for x in jobs.values())
         train=sum(x['charge'] for x in jobs.values() if x['category']=='train')
+        if os.environ.get('P5C_FOLLOWUP')=='1' and charged+reserve>41.92*3600:return 'budget'
         if charged+reserve>59.95*3600 or (category=='train' and train+reserve>51.95*3600):return 'budget'
         cmd=[sys.executable,'-u',str(HERE/script),'--gpu',str(gpu),'--max-hours',str(hours),*map(str,args)]
         start=time.time();deadline=start+reserve-30

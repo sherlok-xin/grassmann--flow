@@ -1,0 +1,21 @@
+{
+  "task": "smol",
+  "short_targets": 250000,
+  "full_targets": 1000000,
+  "short_winner": "smol_short_dkd_25",
+  "mode": "dkd",
+  "lam": 0.25,
+  "scores": {
+    "smol_short_aekt_25": 0.5774681872233188,
+    "smol_short_dkd_25": 0.5771354363331914,
+    "smol_short_aekt_100": 0.5891612121460913,
+    "smol_short_dkd_100": 0.5854409461419904
+  },
+  "test_access": false,
+  "full42_dev": 0.5384639987564495,
+  "selected_step": 2942,
+  "confirmation_seeds": [
+    123,
+    456
+  ]
+}

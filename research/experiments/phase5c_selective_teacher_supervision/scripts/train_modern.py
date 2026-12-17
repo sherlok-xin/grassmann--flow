@@ -149,7 +149,13 @@ def main():
             for k,v in identity.items():
                 if (a.smoke_steps or a.targets!=1000000) and k in ('plan_sha256','total_steps','targets','warmup'):continue
                 if orig['identity'][k]!=v:raise ValueError('paired identity mismatch: '+k)
-            if teacher_hash and orig['teacher_sha256']!=teacher_hash:raise ValueError('teacher mismatch')
+            if a.teacher_run=='qwen_teacher_s123':
+                if (a.name not in ('teacher123_'+a.mode+'_42','probe123_'+a.mode+'_42')
+                    or a.mode not in ('gate','current') or a.seed!=42 or a.lam!=1 or a.temperature!=1
+                    or a.targets!=1000000 or a.legacy_current or a.snapshot_device!='cuda'
+                    or teacher_hash!='d356f7390ecf55a2bbd29059955dc4983d437e63b62f8fcc68ff8cf038baeb48'):
+                    raise ValueError('unregistered second-teacher protocol')
+            elif teacher_hash and orig['teacher_sha256']!=teacher_hash:raise ValueError('teacher mismatch')
             if a.eval_targets!=500000:raise ValueError('Smol selection cadence')
         config=dict(vars(a),identity=identity,teacher_sha256=teacher_hash,models=assets['models'],
             data_manifest_sha256=sha(manifest_path),lora=lcfg if is_lora else None,

@@ -1,0 +1,246 @@
+{
+  "checkpoints": {
+    "sam_teacher_r1/best.pt": "4d644244e6561b9ceacd343a63bf101c2a23d2ff0b2a36780d7657c8429e15e4",
+    "sam_s0_42/s0.pt": "73db7bba45d8f1ccece8e3d45025288f3ad91857fc703c81777c18f7776f8032",
+    "sam_s0_123/s0.pt": "3e468d06e170b8eaade447d7469f615335615c9ce6f24e25e0507bc83710a312",
+    "sam_s0_456/s0.pt": "a75be5a298984887c619771e42d8f36cb743f15945b546a7fe9115506931174b",
+    "smol_gate_42/best.pt": "c10ec96181b54909a840ccfaba80ae6a39551bc23fffdd2b60525eea4f966f86",
+    "smol_neighbor_42/best.pt": "32e6b00e77a7060cfe9cba65ffb1cb5977883f412eebeed30c2301deab4d1cbb",
+    "smol_gate_123/best.pt": "31f177ebfd528add91866ef80e6ce30e0e0556aee3f2c5da9f39c000fd8fa27e",
+    "smol_neighbor_123/best.pt": "8a0b00f5efb6203daa167a43945d08b2194376d5c7df27bcb9cc331c236b6e51",
+    "smol_gate_456/best.pt": "5d832c64f5badf77fa11e3e3166396d5e2836a809fbf2768f99c69cca43b67f6",
+    "smol_neighbor_456/best.pt": "bf2fd6552d16f783e25bdc09fe8265aceecdf441d2ca0474af3884ab96395c4c",
+    "samsum_ce_42/best.pt": "2e6551ae10200cacc4d62be680fdfc93149b63620ae949314b4d409d7683a828",
+    "samsum_kd_42/best.pt": "0cbd769410135f5ffd7359326dcf94dbf41e36b84bb41ffd3953653945579998",
+    "samsum_current_42/best.pt": "308bf27ec73bb40a2ad0c74005ea86f3b6a5811392003853786e1a839e7f6dfb",
+    "samsum_neighbor_42/best.pt": "2b8d6f6d8e419e8646a7616396180f2f0870aa602d3b5af1152a53aa32d2cce4",
+    "samsum_gate_42/best.pt": "09fa70df584c4d26ffa0c85876cd913b68505ad70e2d93db1cdbaed1796903ce",
+    "samsum_ce_123/best.pt": "1c8a389ffd859277c56286859c83da77c29b76db6d3a3aa306daff762a4117f9",
+    "samsum_kd_123/best.pt": "5da3bdf222764f67155d15d83bffb6bda91730a131f9dc6a1fa7d005729f6a04",
+    "samsum_current_123/best.pt": "101e5476e8231b1c902b04b193a4b068f2601798fd3c1321f8febcdbdbeac3e5",
+    "samsum_neighbor_123/best.pt": "4dd6a4ef8421df1394b8e8f105c2e0046e11c7661b1996d989bb56d2650aead1",
+    "samsum_gate_123/best.pt": "62ce31be17df6b4c233ca22c4287d8f5c6fdb4e16671413d13e4e0a2dcbbda25",
+    "samsum_ce_456/best.pt": "155ff0e088aaa2fdcbc13ff5aafd0bb28814fa9a0b0533a34488e68f4bce899e",
+    "samsum_kd_456/best.pt": "5aa15d6945e8a539a2f249e503b5caabeae098fa5b4716bef3a7763ca031c804",
+    "samsum_current_456/best.pt": "9085ff1df3d4ec60fb7c59d9e8c0a837f950e197a819a5e4f576b2e36392b2fe",
+    "samsum_neighbor_456/best.pt": "00ec59fdba32fff1d034e65bd97cb6950ff79403368a9addd01b9734b0062bc3",
+    "samsum_gate_456/best.pt": "2d9cd077d4eacf364a9de3613b5179188f5b0b0829005915f5815b16fd7bb7f6",
+    "smol_keep_mass_42/best.pt": "5de2e0d8fc78ca3124c3715d105a1e1197b9b1ff2b83794bf3c2d295a5798a0a"
+  },
+  "selection": {
+    "sam_teacher_r1": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 42,
+      "lam": 0.0,
+      "step": 1741,
+      "dev_nll": 1.4466855314164562
+    },
+    "sam_s0_42": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 42,
+      "lam": 0.0,
+      "step": 285,
+      "dev_nll": 1.3921936213935948
+    },
+    "sam_s0_123": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 123,
+      "lam": 0.0,
+      "step": 284,
+      "dev_nll": 1.3975409415662687
+    },
+    "sam_s0_456": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 456,
+      "lam": 0.0,
+      "step": 283,
+      "dev_nll": 1.3946884672959692
+    },
+    "smol_gate_42": {
+      "task": "smol",
+      "mode": "gate",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 2942,
+      "dev_nll": 0.5393952989331232
+    },
+    "smol_neighbor_42": {
+      "task": "smol",
+      "mode": "dkd",
+      "seed": 42,
+      "lam": 0.25,
+      "step": 2942,
+      "dev_nll": 0.5384639987564495
+    },
+    "smol_gate_123": {
+      "task": "smol",
+      "mode": "gate",
+      "seed": 123,
+      "lam": 1.0,
+      "step": 2944,
+      "dev_nll": 0.5389187753830236
+    },
+    "smol_neighbor_123": {
+      "task": "smol",
+      "mode": "dkd",
+      "seed": 123,
+      "lam": 0.25,
+      "step": 2944,
+      "dev_nll": 0.5375101951584133
+    },
+    "smol_gate_456": {
+      "task": "smol",
+      "mode": "gate",
+      "seed": 456,
+      "lam": 1.0,
+      "step": 2947,
+      "dev_nll": 0.5382454192026648
+    },
+    "smol_neighbor_456": {
+      "task": "smol",
+      "mode": "dkd",
+      "seed": 456,
+      "lam": 0.25,
+      "step": 2947,
+      "dev_nll": 0.5373558608345378
+    },
+    "samsum_ce_42": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 42,
+      "lam": 0.0,
+      "step": 685,
+      "dev_nll": 1.3211225397954744
+    },
+    "samsum_kd_42": {
+      "task": "samsum",
+      "mode": "kd",
+      "seed": 42,
+      "lam": 0.25,
+      "step": 685,
+      "dev_nll": 1.321980424432172
+    },
+    "samsum_current_42": {
+      "task": "samsum",
+      "mode": "current",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 685,
+      "dev_nll": 1.3145772256335149
+    },
+    "samsum_neighbor_42": {
+      "task": "samsum",
+      "mode": "dkd",
+      "seed": 42,
+      "lam": 0.25,
+      "step": 685,
+      "dev_nll": 1.3156128820447703
+    },
+    "samsum_gate_42": {
+      "task": "samsum",
+      "mode": "gate",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 685,
+      "dev_nll": 1.312982000520397
+    },
+    "samsum_ce_123": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 123,
+      "lam": 0.0,
+      "step": 695,
+      "dev_nll": 1.3211170890745294
+    },
+    "samsum_kd_123": {
+      "task": "samsum",
+      "mode": "kd",
+      "seed": 123,
+      "lam": 0.25,
+      "step": 695,
+      "dev_nll": 1.3223809858071902
+    },
+    "samsum_current_123": {
+      "task": "samsum",
+      "mode": "current",
+      "seed": 123,
+      "lam": 1.0,
+      "step": 695,
+      "dev_nll": 1.3146742905907172
+    },
+    "samsum_neighbor_123": {
+      "task": "samsum",
+      "mode": "dkd",
+      "seed": 123,
+      "lam": 0.25,
+      "step": 695,
+      "dev_nll": 1.31656277342909
+    },
+    "samsum_gate_123": {
+      "task": "samsum",
+      "mode": "gate",
+      "seed": 123,
+      "lam": 1.0,
+      "step": 695,
+      "dev_nll": 1.3133423432476694
+    },
+    "samsum_ce_456": {
+      "task": "samsum",
+      "mode": "ce",
+      "seed": 456,
+      "lam": 0.0,
+      "step": 692,
+      "dev_nll": 1.3205080114971193
+    },
+    "samsum_kd_456": {
+      "task": "samsum",
+      "mode": "kd",
+      "seed": 456,
+      "lam": 0.25,
+      "step": 692,
+      "dev_nll": 1.3220826522465892
+    },
+    "samsum_current_456": {
+      "task": "samsum",
+      "mode": "current",
+      "seed": 456,
+      "lam": 1.0,
+      "step": 692,
+      "dev_nll": 1.3150812864086763
+    },
+    "samsum_neighbor_456": {
+      "task": "samsum",
+      "mode": "dkd",
+      "seed": 456,
+      "lam": 0.25,
+      "step": 692,
+      "dev_nll": 1.3174539716814797
+    },
+    "samsum_gate_456": {
+      "task": "samsum",
+      "mode": "gate",
+      "seed": 456,
+      "lam": 1.0,
+      "step": 692,
+      "dev_nll": 1.3137021321242006
+    },
+    "smol_keep_mass_42": {
+      "task": "smol",
+      "mode": "keep_mass",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 2942,
+      "dev_nll": 0.537515400574927
+    }
+  },
+  "manifest_sha256": {
+    "samsum": "e8d7b3ba3326fca90028ece47d96af86c6f3023d2018762c0908d043cc898a44",
+    "smol": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d"
+  },
+  "reused_smol": "phase5b_lightweight_target_correction/modern_test_lock.json",
+  "test_used_for_selection": false
+}

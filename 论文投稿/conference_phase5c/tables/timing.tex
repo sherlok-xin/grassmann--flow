@@ -1,0 +1,14 @@
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Training path & s/step & SD & Targets/s & GiB & vs. CE \\
+\midrule
+Pure CE & 1.807 & 0.021 & 159.6 & 13.35 & 1.00 \\
+KD & 2.382 & 0.037 & 121.1 & 16.63 & 1.32 \\
+Current & 2.356 & 0.015 & 122.4 & 16.63 & 1.30 \\
+Gate & 2.320 & 0.026 & 124.3 & 16.63 & 1.28 \\
+ATKD & 2.898 & 0.034 & 99.5 & 16.63 & 1.60 \\
+Reference production & 2.152 & 0.023 & 134.0 & 13.50 & 1.19 \\
+Reference use & 2.383 & 0.024 & 121.1 & 16.63 & 1.32 \\
+DKD 0.25 & 2.368 & 0.031 & 121.8 & 16.63 & 1.31 \\
+Independent (one use) & 4.534 & -- & 63.6 & 16.63 & 2.51 \\
+Independent (three uses) & 3.100 & -- & 93.0 & 16.63 & 1.72 \\
+\bottomrule\end{tabular}

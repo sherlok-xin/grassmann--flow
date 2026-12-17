@@ -4,10 +4,11 @@ import fitz
 from evidence import EXP,ROOT,OUT,HERE,PAPER,sha
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--interim',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();m=p.add_mutually_exclusive_group()
+    m.add_argument('--primary',action='store_true');m.add_argument('--interim',action='store_true');args=p.parse_args()
     interim=args.interim;name='paper_draft' if interim else 'paper_final'
     folder=OUT/name;folder.mkdir(exist_ok=True)
-    subprocess.run([sys.executable,'-B',str(HERE/'paper.py'),*(['--interim'] if interim else [])],check=True)
+    subprocess.run([sys.executable,'-B',str(HERE/'paper.py'),*sys.argv[1:]],check=True)
     with (folder/'compile.txt').open('w') as stream:
         subprocess.run(['latexmk','-pdf','-interaction=nonstopmode','-halt-on-error','-outdir='+str(folder),'main.tex'],
                        cwd=PAPER,check=True,stdout=stream,stderr=subprocess.STDOUT)
@@ -26,7 +27,7 @@ def main():
         pages.append({'page':i,'characters':len(text),'blocks':len(blocks),'tables':text.count('Table ')})
     assert ('interim report' in doc[0].get_text())==interim
     to=EXP/('interim' if interim else 'results')
-    check=dict(stage='interim' if interim else 'full',pages=pages,pdf_sha256=sha(pdf),
+    check=dict(stage='interim' if interim else 'primary' if args.primary else 'full',pages=pages,pdf_sha256=sha(pdf),
                inspection='Automated page renders, text bounds and cross-references. Not a human sign-off.',
                underfull=log.count('Underfull'),references=(folder/'main.bbl').read_text().count('\\bibitem'))
     (to/'pdf_qa.json').write_text(json.dumps(check,indent=2)+'\n')

@@ -1,0 +1,21 @@
+{
+  "task": "samsum",
+  "short_targets": 36000,
+  "full_targets": 144000,
+  "short_winner": "samsum_short_dkd_25",
+  "mode": "dkd",
+  "lam": 0.25,
+  "scores": {
+    "samsum_short_aekt_25": 1.3628426792633936,
+    "samsum_short_dkd_25": 1.3620237797732648,
+    "samsum_short_aekt_100": 1.3771222721519265,
+    "samsum_short_dkd_100": 1.3694970879190935
+  },
+  "test_access": false,
+  "full42_dev": 1.3156128820447703,
+  "selected_step": 685,
+  "confirmation_seeds": [
+    123,
+    456
+  ]
+}

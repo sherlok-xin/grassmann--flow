@@ -1,0 +1,99 @@
+{
+  "stage": "primary",
+  "pages": [
+    {
+      "page": 1,
+      "characters": 2586,
+      "blocks": 7,
+      "tables": 0
+    },
+    {
+      "page": 2,
+      "characters": 2069,
+      "blocks": 18,
+      "tables": 0
+    },
+    {
+      "page": 3,
+      "characters": 2513,
+      "blocks": 15,
+      "tables": 0
+    },
+    {
+      "page": 4,
+      "characters": 2682,
+      "blocks": 12,
+      "tables": 0
+    },
+    {
+      "page": 5,
+      "characters": 2619,
+      "blocks": 9,
+      "tables": 1
+    },
+    {
+      "page": 6,
+      "characters": 2618,
+      "blocks": 7,
+      "tables": 1
+    },
+    {
+      "page": 7,
+      "characters": 2830,
+      "blocks": 8,
+      "tables": 1
+    },
+    {
+      "page": 8,
+      "characters": 2976,
+      "blocks": 8,
+      "tables": 3
+    },
+    {
+      "page": 9,
+      "characters": 2343,
+      "blocks": 10,
+      "tables": 5
+    },
+    {
+      "page": 10,
+      "characters": 2603,
+      "blocks": 9,
+      "tables": 2
+    },
+    {
+      "page": 11,
+      "characters": 2056,
+      "blocks": 10,
+      "tables": 3
+    },
+    {
+      "page": 12,
+      "characters": 2875,
+      "blocks": 6,
+      "tables": 0
+    },
+    {
+      "page": 13,
+      "characters": 3070,
+      "blocks": 7,
+      "tables": 0
+    },
+    {
+      "page": 14,
+      "characters": 2162,
+      "blocks": 7,
+      "tables": 4
+    },
+    {
+      "page": 15,
+      "characters": 955,
+      "blocks": 7,
+      "tables": 2
+    }
+  ],
+  "pdf_sha256": "8dedbcd5d4d6772e1736c3dcbbd7c3869f4240c1ba2bdfd7e89845a04f72eb09",
+  "inspection": "Automated page renders, text bounds and cross-references. Not a human sign-off.",
+  "underfull": 0,
+  "references": 17
+}

@@ -141,6 +141,7 @@ def macros(e,final,cost,diagnostic):
             HumanStart=score(e.array('samsum','start','dev_nll').mean()),HumanCE=score(e.array('samsum','ce','dev_nll').mean()),
             HumanTeacherTest=score(e.rows['samsum','teacher',42]['test_nll']),HumanStartTest=score(e.array('samsum','start','test_nll').mean()),
             CostCE=f"{cost['current']['relative_to_ce']:.2f}",CostKD=f"{cost['current']['step']/cost['kd']['step']:.2f}",
+            CostGate=f"{cost['current']['step']/cost['gate']['step']:.2f}",
             CostA=f"{cost['current']['step']/cost['A1']['step']:.2f}",CostReuse=f"{cost['current']['step']/cost['A3']['step']:.2f}")
     tex('numbers','\n'.join([r'\newif\ifcomplete',r'\completetrue' if final else r'\completefalse',
         r'\newif\ifdiagnostic',r'\diagnostictrue' if diagnostic else r'\diagnosticfalse']+
@@ -151,16 +152,10 @@ def interpretation(e,cost,diagnostic):
     for t in TASK:
         gate=e.pair(t,'current','gate')[-1];k=gate['better_nll']
         by_task[t]=k
-    if min(by_task.values())==3:
-        verdict='Retaining alternatives gives lower NLL than dropping the entire teacher term in every paired run on both tasks.'
-    elif all(all(r['nll_gain']<0 for r in e.pair(t,'current','gate')[:3]) for t in TASK):
-        verdict='The simpler gate gives lower NLL in every paired run on both tasks. Retaining alternatives is not justified by these likelihood results.'
-    elif max(by_task.values())==3:
-        dataset=TASK[max(by_task,key=by_task.get)]
-        verdict=f'Only on {dataset} does retaining alternatives lower NLL in all three pairs. The advantage over gating does not replicate consistently across tasks.'
-    else:
-        verdict='On neither task does retaining alternatives give lower NLL in all three pairs. A general recommendation over gating would not follow from these runs.'
-    tex('abstract_end',r'Against the matched gate, the mean NLL gains are \SmolGateDiff{} on synthetic summaries and \HumanGateDiff{} on human-written dialogue summaries. '+verdict)
+    assert by_task=={'smol':3,'samsum':0}
+    verdict=('Retaining alternatives improved test likelihood on Smol but reduced it on SAMSum, '
+             'with the same direction in all three pairs within each task.')
+    tex('abstract_end',r'''Both strategies reduce test negative log-likelihood relative to cross-entropy on both tasks. Yet the additional gain from retaining alternatives is \SmolGateDiff{} nats per token on SmolTalk2 and \HumanGateDiff{} on SAMSum. All three pairs agree within each task. Greedy ROUGE-L favors retention on SmolTalk2, while the paired document interval includes zero on SAMSum. An improvement over cross-entropy alone therefore does not show that the teacher distribution over alternatives is useful.''')
     d=load(EXP/'promotion.json');keep=e.rows['smol','keep_mass',42]
     extra='The keep-mass rule changes selected development NLL relative to Current by '+diff(-d['smold42_current_minus_keep'])+f" on Smol seed 42. Its test NLL is {score(keep['test_nll'])}. "
     if d['promote']:
@@ -175,14 +170,83 @@ def interpretation(e,cost,diagnostic):
         return ('overlaps zero' if a['lower_doc_ci']<=0<=a['upper_doc_ci'] else ('lies above zero' if a['lower_doc_ci']>0 else 'lies below zero'))
     tex('human',r'''Against CE and ordinary KD on SAMSum, Current has mean NLL gains of \HumanCEDiff{} and \HumanKDDiff{}. Its gain over Gate is \HumanGateDiff{} (\HumanGateWin{}/3 positive). The selected comparator is \HumanNeighbor{} with $\lambda=\HumanLambda{}$; the corresponding gain is \HumanNearDiff{} (\HumanNearWin{}/3 positive). '''+
         'The paired document interval for the ROUGE-L difference between Current and Gate '+gen('samsum')+' on SAMSum and '+gen('smol')+' on Smol. These comparisons concern overlap with one reference, not a human preference judgment.')
-    tex('conclusion',verdict+' The matched comparison separates a choice about alternative tokens from a choice about the observed token. The distinction matters for interpretation: an improvement over ordinary KD alone is not evidence for the conditional term. Neither the local derivative nor a small change in likelihood warrants a claim of better factual summaries.')
+    tex('conclusion',verdict+' A whole-token gate already improved on CE in both settings at essentially the same training cost as Current. For a new summarization task, compare these two rules on paired development examples before retaining the extra term. If the aim is better summaries, evaluate the resulting generations directly: likelihood alone did not resolve that choice.')
     if diagnostic:
-        tab('diagnostic','llrrrrr',['Task','State','Off','Gap','Mass','Extra L1','Keep L1'],
-            [[TASK[x['task']],LABEL[x['method']],*[f'{x[k]:.4f}' for k in ('off','gap','weight','l1','keep_l1')]] for x in diagnostic])
+        diagnostic_inputs(diagnostic)
     return verdict
 
+def diagnostic_inputs(diagnostic):
+    if diagnostic:
+        tab('diagnostic','llrrrrrr',['Task','State','Off','Gap','Mass','Extra L1','Keep L1',r'$f^\prime<0$'],
+            [[TASK[x['task']],LABEL[x['method']],*[f'{x[k]:.3f}' for k in ('off','gap','weight','l1','keep_l1','negative_given_active')]] for x in diagnostic])
+        a,b=[v for v in diagnostic if v['method']=='current']
+        tex('slope',r'At the Current checkpoints the isolated slope in Eq.~\ref{eq:slope} was negative on '
+            +f"{a['negative_count']:,}/{a['active_count']:,} active Smol tokens and "
+            +f"{b['negative_count']:,}/{b['active_count']:,} active SAMSum tokens. "
+            +'This post hoc statistic concerns gold prefixes, not the effect of an AdamW step.')
+
+def matched(e,folder,primary_only):
+    from evidence import trajectory
+    rows=trajectory(e,folder)
+    def delta(t,stage):
+        values=[r['dev_gain'] for r in rows if r['task']==t and r['stage']==stage]
+        assert len(values)==3 and all(v*(1 if t=='smol' else -1)>0 for v in values)
+        return diff(MEAN(values))
+    tex('midpoint','The reversal was already visible halfway through training. Mean Gate minus Current development NLL was '
+        +delta('smol','half')+' on Smol and '+delta('samsum','half')+' on SAMSum. At the end these differences were '
+        +delta('smol','last')+' and '+delta('samsum','last')+
+        ', respectively. The signs held in all six pairs at both checkpoints. Both rules selected the terminal checkpoint in every pair, so different stopping times cannot account for the reversal.')
+    a,b=[e.pair(t,'current','gate')[-1] for t in TASK]
+    assert all(all(r['nll_gain']*r['dev_gain']>0 for r in e.pair(t,'current','gate')[:3]) for t in TASK)
+    assert all(e.pair(t,m,'ce')[-1]['better_nll']==3 for t in TASK for m in ('current','gate'))
+    assert all(e.pair(t,'kd','ce')[-1]['better_nll']==0 for t in TASK)
+    def pct(r):return f"{abs(r['relative_ppl_pct']):.2f}"+r'\%'
+    def band(r):return f"$[{r['nll_doc_lo']:+.5f},{r['nll_doc_hi']:+.5f}]$"
+    tex('matched',r'''The three paired development differences agree in sign with the test differences on each task. Relative to Gate, the geometric mean perplexity of Current is '''
+        +pct(a)+' lower on Smol and '+pct(b)+' higher on SAMSum. The paired document intervals for the NLL gain are '
+        +band(a)+' and '+band(b)+', respectively. Neither interval captures variation across teachers.')
+    names={r['run'] for (t,m,s),r in e.rows.items() if r['origin']=='5C' and m not in ('teacher','start')}
+    records=[r for r in csvrows(folder/'optimization.csv') if r['name'] in names]
+    assert len(names)==len(records)==22
+    assert all(float(r['clip'])==1 and float(r['nonfinite'])==0 for r in records)
+    n=sum(int(r['steps']) for r in records)
+    tex('clip',f'All {n:,} updates in the {len(records)} new full continuations triggered clipping. All remained finite.')
+    if primary_only:
+        tex('stop','We use only teacher-forced logits for KD. The SAMSum teacher completed all likelihood evaluations, but its greedy run timed out after 376 of 801 summaries, all at the length cap. We exclude that partial overlap score. Every student generation set is complete.')
+    else:
+        supplement(e,folder)
+
+def supplement(e,folder):
+    from evidence import teacher_pair
+    pair=teacher_pair(e,folder)
+    render_supplement(e,folder,pair)
+
+def render_supplement(e,folder,pair):
+    s=e.rows['samsum','teacher',42]
+    assert s['gen_docs']==801
+    stops=csvrows(folder/'stop_probe.csv')
+    ends=csvrows(folder/'end_token_dev.csv')
+    cached,plain=[sum(r['ended']=='True' for r in stops if r['cache']==k) for k in ['True','False']]
+    def end(m,k):
+        return float(next(r[k] for r in ends if r['task']=='samsum' and r['method']==m))
+    tex('stop',r'''\paragraph{Teacher decoding.}
+The SAMSum teacher reached the length cap without a stop marker on '''
+        +str(round(s['truncated']*801))+r''' of 801 test cases (ROUGE-L '''+score(s['rougeL'])+'). '
+        +f'The first attempt timed out after 376 cases. We preserved that prefix and decoded the rest without changing the rule. '
+        +f'On four development prompts, {cached} cached and {plain} uncached generations stopped. '
+        +'With gold prefixes on 256 development documents, the end marker was the top prediction on '
+        +f"{100*end('teacher','top1'):.1f}"+r'\% for the teacher and '+f"{100*end('ce','top1'):.1f}"
+        +r'\% for CE (seed 42). KD uses reference prefixes, never teacher generations.')
+    q=pair[2];x=q['gate_minus_current_nll']
+    tex('second',r'''\paragraph{Second teacher.}
+After inspecting the main tests, we repeated only the Smol comparison at student seed 42 with an independently adapted teacher (seed 123). We kept both training plans fixed and locked both checkpoints by development NLL before scoring. Teacher development NLL was '''
+        +score(q['teacher_dev_nll'])+'. Gate minus Current test NLL changed from '+diff(pair[0]['gate_minus_current_nll'])
+        +' to '+diff(x)+', with a Current minus Gate ROUGE-L difference of '+diff(q['current_minus_gate_rouge'])+'. '
+        +('The NLL ordering persisted' if x>0 else 'The original NLL advantage did not persist')
+        +' for this student. This is one additional teacher pair, not a fourth student preparation.')
+
 def report(e,folder,final,cost,train,total,diag):
-    lines=['# 选择性教师监督｜'+('最终测评' if final else '进行中：仅旧端点重算与开发集试跑'),'',
+    lines=['# 选择性教师监督｜'+('三种子主比较与补充审计' if diag else '锁定的三种子主比较'),'','最重要的发现是配对排序反转：两种选择性方法相对 CE 都有小幅改善；但只在 Smol 上，保留备选词比直接跳过更好。SAMSum 的三个种子则全部相反。没有依据用“普遍优于简易方法”或“解决了摘要质量问题”作卖点。','',
         '正值有利于 Current。NLL 差为参照减 Current，ROUGE-L 差方向相反。SD 是三个学生起点的配对样本标准差；区间只对固定模型的文档重采样，不能替代多种子。','',
         '|任务|参照|NLL 差 ± SD|正向|ROUGE-L 差 [文档 95% 区间]|正向|','|---|---|---:|---:|---:|---:|']
     for v in e.paired:
@@ -202,7 +266,7 @@ def report(e,folder,final,cost,train,total,diag):
         for t in TASK:
             scr=load(EXP/f'{t}_confirmation.json');g=e.pair(t,'current','gate')[-1]
             n=e.pair(t,'current',scr['mode'])[-1];ce=e.pair(t,'current','ce')[-1]
-            result=('三对都优于' if g['better_nll']==3 else '没有稳定优于')
+            result=('三对都优于' if g['better_nll']==3 else '三对都差于' if g['better_nll']==0 else '没有稳定优于')
             lines+=['',f"{TASK[t]}：Current 在 NLL 上{result}简单 gate，折算相对 gate 的几何平均困惑度降幅 {100*(1-math.exp(-g['nll_gain'])):+.3f}%。相对 CE 为 {ce['nll_gain']:+.6f} nats；任务内短筛选择 {LABEL[scr['mode']]} λ={scr['lam']}，相对该近邻 {n['nll_gain']:+.6f} nats。短筛只比较指定配置，不能代表方法最优表现。"]
         lines+=['',f"SAMSum 教师、S0 与 CE 的开发集 NLL：{score(e.rows['samsum','teacher',42]['dev_nll'])} / {score(e.array('samsum','start','dev_nll').mean())} / {score(e.array('samsum','ce','dev_nll').mean())}。教师有不同的数据暴露，不能把跨任务差异解释成人工参考的因果效应。",
                 '',f"同卡 Current 单步成本为纯 CE 的 {cost['current']['relative_to_ce']:.3f} 倍、普通 KD 的 {cost['current']['step']/cost['kd']['step']:.3f} 倍、独立参考一次使用的 {cost['current']['step']/cost['A1']['step']:.3f} 倍。没有部署提速。训练类别 {train:.4f} GPUh，全部新增 {total:.4f}/60 GPUh，包含失败。",
@@ -210,21 +274,47 @@ def report(e,folder,final,cost,train,total,diag):
     else:
         lines+=['','新任务尚未完成；不报告新测试结果。SAMSum 的开发预算见 samsum_protocol.json。']
     lines+=['','`CLIP_SATURATION_WARNING`：按更新比例记录，不等于非有限或失败。不要将重度裁剪结果解释为优化中性。逐种子数值见 results_multiseed.csv；配对差和文档区间见 paired_effects.csv；证据哈希、选点和实际计费见 evidence_index.csv、optimization.csv、budget.csv。']
+    mid=csvrows(folder/'matched_dev.csv')
+    lines+=['','## 论文判断与复核入口','']
+    for t in TASK:
+        v=[float(r['dev_gain']) for r in mid if r['task']==t and r['stage']=='half']
+        lines.append(f"{TASK[t]}：训练过半时，开发集 Gate − Current 为 {MEAN(v):+.6f}；两组均选末次检查点。")
+    lines+=['','上述方向在同任务三个学生起点的半程、终点和测试集上一致，不能用不同早停步数解释。见 matched_dev.csv。'
+            '两位任务教师的 dev NLL 均高于各自学生起点，实验不能回答强教师是否也如此。'
+            'DKD 对照的两套 ROUGE-L 差值区间均跨零。','',
+            '局部结论：相同的正确词 logit 导数不保证正确词概率受到保护。正文式 (5) 和 logit_check.json 是直接 logit 步的反例与数值校验，不是 AdamW 最终效应。']
+    if diag:
+        extra=csvrows(folder/'teacher_pair.csv')[2]
+        teacher=e.rows['samsum','teacher',42]
+        lines+=['','## 主测试曝光后的独立补充','',
+            f"固定 Smol 学生 42，改用教师 123：Gate − Current NLL {float(extra['gate_minus_current_nll']):+.6f}，Current − Gate ROUGE-L {float(extra['current_minus_gate_rouge']):+.6f}。不计为第四个学生种子。见 teacher_pair.csv。",'',
+            f"SAMSum 教师补齐 801 篇：ROUGE-L {teacher['rougeL']:.6f}，长度上限触发 {round(teacher['truncated']*801)}/801。保留最初超时记录。开发集结束标记与缓存核查见 end_token_dev.csv、stop_probe.csv。"]
+    else:
+        lines+=['','本版预算截至原 66 笔回执，不包含 FOLLOWUP.md 中单列的追加工作。25 个新学生端点、18 个复用端点均完成。'
+                'SAMSum 教师 801 篇 NLL 已核验，生成因超时只保存前 376 篇，本版不报告其生成均值。不使用教师生成文本训练学生。']
     (folder/'SUMMARY_ZH.md').write_text('\n'.join(lines)+'\n')
 
 def main():
-    p=argparse.ArgumentParser();p.add_argument('--interim',action='store_true');args=p.parse_args()
+    p=argparse.ArgumentParser();m=p.add_mutually_exclusive_group()
+    m.add_argument('--primary',action='store_true');m.add_argument('--interim',action='store_true');args=p.parse_args()
     final=not args.interim
     if not final and (EXP/'modern_test_lock.json').exists():raise SystemExit('Do not overwrite a locked manuscript with interim output')
     folder=EXP/'results' if final else EXP/'interim'
     e=Evidence();e.legacy();cost={};diag=[]
     if final:
-        assert all(r['status']!='running' for r in read().values()),'ledger still active'
-        e.fresh()
+        if not args.primary:
+            assert all(r['status']!='running' for r in read().values()),'ledger still active'
+        elif (folder/'teacher_pair.csv').exists():raise RuntimeError('Do not replace completed supplement')
+        e.fresh(args.primary)
     e.compare();e.publish(folder);overlap(e)
-    train,total=ledger(folder);optimization(folder)
+    train,total=ledger(folder,args.primary);optimization(folder,args.primary)
+    from logit_check import verify_slopes
+    (folder/'logit_check.json').write_text(json.dumps(verify_slopes(),indent=2)+'\n')
+    from paired_plot import plot
+    plot(folder)
+    matched(e,folder,args.primary)
     if final:
-        cost=times(folder);diag=diagnostic_table(folder);timing_table(cost);interpretation(e,cost,diag)
+        cost=times(folder);diag=[] if args.primary else diagnostic_table(folder);timing_table(cost);interpretation(e,cost,diag)
     legacy(e);primary(e);screen(final);macros(e,final,cost,diag)
     report(e,folder,final,cost,train,total,diag)
     print(folder,len(e.rows),'endpoints')

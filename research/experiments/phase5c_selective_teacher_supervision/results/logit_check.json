@@ -1,0 +1,10 @@
+{
+  "precision": "float64",
+  "seed": 20261217,
+  "random_active": 2037,
+  "centered_difference_max_error": 3.9088149383914583e-11,
+  "example_slopes": [
+    -0.018750000000000024,
+    0.03125
+  ]
+}

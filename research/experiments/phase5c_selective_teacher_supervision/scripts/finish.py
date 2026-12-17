@@ -4,9 +4,9 @@ from pathlib import Path
 from evidence import EXP, OUT, ROOT, PAPER, HERE, read, load, endpoints, sha
 
 BRANCH='research/phase5c-selective-supervision'
-DECISIONS='smol_screen.json smol_confirmation.json samsum_screen.json samsum_confirmation.json promotion.json modern_test_lock.json'.split()
-TABLE_NAMES='abstract_end checks conclusion contrast controls diagnostic effects filter forks generation human legacy numbers optimization overlap samsum screen smol timing'.split()
-RESULTS='SUMMARY_ZH.md budget.csv diagnostics.csv document_crosswalk.csv evidence_index.csv optimization.csv paired_effects.csv pdf_qa.json results_multiseed.csv timing.csv timing_blocks.csv timing_health.csv'.split()
+DECISIONS='smol_screen.json smol_confirmation.json samsum_screen.json samsum_confirmation.json promotion.json modern_test_lock.json teacher123_test_lock.json'.split()
+TABLE_NAMES='abstract_end checks clip conclusion contrast controls diagnostic effects filter forks generation human legacy matched midpoint numbers optimization overlap samsum screen second slope smol stop timing'.split()
+RESULTS='SUMMARY_ZH.md budget.csv diagnostics.csv document_crosswalk.csv end_token_dev.csv evidence_index.csv logit_check.json matched_dev.csv optimization.csv paired_effects.csv pdf_qa.json results_multiseed.csv stop_probe.csv teacher_pair.csv timing.csv timing_blocks.csv timing_health.csv'.split()
 
 def git(*args):
     return subprocess.check_output(['git',*args],cwd=ROOT,text=True,timeout=120,env=dict(os.environ,GIT_TERMINAL_PROMPT='0')).strip()
@@ -19,17 +19,21 @@ def guard(base):
         raise RuntimeError('Research source changed. Review before rendering.')
 
 def ready():
+    from followup import PAIR
+    from jobs import SAM_TEACHER
     x=read();lock=EXP/'modern_test_lock.json'
     if any(r['status']=='running' for r in x.values()) or not lock.is_file():return False
     if not (OUT/'dispatch.log').read_text().strip().splitlines()[-1].startswith('DRAINED '):return False
     selected=load(lock)['selection'];want=endpoints(load(EXP/'promotion.json')['promote'])
-    return set(selected)==set(want) and all(x.get(n,{}).get('status')=='done' for n in ['timing_block',*want,*['eval_'+n for n in want]])
+    checks=['timing_block',*want,*PAIR,'diagnostics','teacher_stop_probe','eval_sam_teacher_r1_resume']
+    checks+=['eval_'+n for n in want+PAIR if n!=SAM_TEACHER]
+    return (set(selected)==set(want) and (EXP/'teacher123_test_lock.json').is_file()
+            and x.get('eval_'+SAM_TEACHER,{}).get('status')=='failed'
+            and all(x.get(n,{}).get('status')=='done' for n in checks))
 
 def targets():
-    names=[EXP/v for v in DECISIONS]+[EXP/'results'/v for v in RESULTS]+[PAPER/'main.pdf']
+    names=[EXP/v for v in DECISIONS]+[EXP/'results'/v for v in RESULTS]+[PAPER/'main.pdf',PAPER/'figures/paired.pdf']
     names+=[PAPER/'tables'/(v+'.tex') for v in TABLE_NAMES]
-    if read().get('diagnostics',{}).get('status')!='done':
-        names=[x for x in names if x.stem not in ('diagnostic','diagnostics')]
     return names
 
 def finish(base,push):
@@ -54,7 +58,7 @@ def finish(base,push):
     if not staged.issubset(expected) or str((PAPER/'main.pdf').relative_to(ROOT)) not in staged:
         raise RuntimeError('Unexpected index contents')
     git('diff','--cached','--check')
-    git('commit','--only','-m','Report locked selective supervision comparisons, training costs and manuscript','--',*sorted(staged))
+    git('commit','--only','-m','Add independent-teacher sensitivity, decoding recovery and fixed-prefix diagnostics','--',*sorted(staged))
     tip=git('rev-parse','HEAD')
     if git('rev-parse',tip+'^')!=base:raise RuntimeError('Parent changed')
     if set(git('-c','core.quotePath=false','diff','--name-only',base,tip).splitlines())!=staged:raise RuntimeError('Scope mismatch')
@@ -76,7 +80,7 @@ def main():
         fcntl.flock(mutex,fcntl.LOCK_EX|fcntl.LOCK_NB)
         print('LOCAL CLOSEOUT',os.getpid(),time.time(),a.base,flush=True)
         if a.action=='watch':
-            stop=time.monotonic()+72*3600
+            stop=time.monotonic()+18*3600
             while not ready():
                 if time.monotonic()>=stop or (OUT/'hold_closeout').exists():
                     print('Stop without write: timeout or local hold');return

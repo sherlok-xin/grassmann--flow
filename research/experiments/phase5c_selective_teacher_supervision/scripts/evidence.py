@@ -31,12 +31,20 @@ class Evidence:
         self.doc_loss={};self.breadth={}
     def ingest(self,task,method,seed,name,ck,legacy=None):
         base=OUT.parent/'phase5b' if legacy else OUT
-        ev=base/'modern_evaluation'/(name+'_'+ck[:-3]);s=load(ev/'summary.json')
-        lock=(B if legacy else EXP)/'modern_test_lock.json'
+        recovery='_resume' if name==SAM_TEACHER else ''
+        ev=base/'modern_evaluation'/(name+'_'+ck[:-3]+recovery);s=load(ev/'summary.json')
+        lock=(B if legacy else EXP)/('teacher123_test_lock.json' if name.startswith('teacher123_') else 'modern_test_lock.json')
         assert s['test_lock_sha256']==sha(lock)
         if not legacy:
             assert s['checkpoint_sha256']==load(lock)['checkpoints'][name+'/'+ck]
-            assert read()['eval_'+name]['status']=='done'
+            assert read()['eval_'+name+recovery]['status']=='done'
+            assert read()[name]['status']=='done' and summary(name)['status']=='COMPLETE'
+            if recovery:
+                original=ev.with_name(name+'_best')
+                assert read()['eval_'+name]['status']=='failed' and s['resumed_prefix']==376
+                assert sha(original/'generations.jsonl')==s['prefix_sha256']
+                assert load(original/'test_nll_documents.json')==load(ev/'test_nll_documents.json')
+                assert lines(original/'generations.jsonl')==lines(ev/'generations.jsonl')[:376]
         nll=load(ev/'test_nll_documents.json');gen=lines(ev/'generations.jsonl')
         ids=[r['document_hash'] for r in nll];keys=[r['document_hash'] for r in gen]
         assert ids==sorted(set(ids)) and ids[:len(keys)]==keys
@@ -78,16 +86,42 @@ class Evidence:
             m=r['method'];self.ingest('smol','atkd' if m=='literature' else m,int(r['seed']),r['run'],'best.pt',r)
         assert len(self.rows)==18
 
-    def fresh(self):
+    def teacher_nll(self):
+        """Use all 801 validated teacher-forced rows; do not report a partial ROUGE."""
+        from evaluate_modern import RECOVERED_NLL
+        from followup import ORIGINAL_LOCK
+        path=OUT/'modern_evaluation'/f'{SAM_TEACHER}_best'/'test_nll_documents.json'
+        lock=EXP/'modern_test_lock.json'
+        assert sha(path)==RECOVERED_NLL and sha(lock)==ORIGINAL_LOCK
+        assert read()['eval_'+SAM_TEACHER]['status']=='failed'
+        h=load(lock)['checkpoints'][SAM_TEACHER+'/best.pt'];q=summary(SAM_TEACHER)
+        assert h==q['selected_sha256'] and read()[SAM_TEACHER]['status']=='done'
+        rows=load(path);n=sum(r['targets'] for r in rows)
+        assert n==20696 and len(rows)==801
+        assert self.ids['samsum']==([r['document_hash'] for r in rows],[r['targets'] for r in rows])
+        self.rows['samsum','teacher',42]=dict(task='samsum',method='teacher',seed=42,run=SAM_TEACHER,
+            origin='5C; NLL only',dev_nll=q['selected_dev_nll'],selected_step=q['selected_step'],
+            test_nll=sum(r['nll_sum'] for r in rows)/n,targets=n,docs=len(rows))
+        self.sources.append(dict(run=SAM_TEACHER,evaluation=str(path.parent.relative_to(ROOT)),checkpoint_sha256=h,
+            lock_sha256=sha(lock),nll_sha256=RECOVERED_NLL))
+
+    def fresh(self,primary_only=False):
         selected=load(EXP/'modern_test_lock.json');assert not selected['test_used_for_selection']
         needed=endpoints(load(EXP/'promotion.json')['promote'])
         assert set(selected['selection'])==set(needed)
-        assert all(read().get('eval_'+n,{}).get('status')=='done' for n in needed), 'incomplete evaluation'
         for rec in selected['checkpoints']:
             name,ck=rec.split('/');s=selected['selection'][name];m=s['mode']
+            if name==SAM_TEACHER and primary_only:continue
+            train=summary(name)
+            assert not (train['nonfinite_fraction'] or train['test_evaluated'] or train['smoke'])
+            if ck=='best.pt':
+                assert train['selected_sha256']==selected['checkpoints'][rec]
+                pick=min(load(RUNS/name/'selection.json'),key=lambda v:v['dev_nll'])
+                assert (s['step'],s['dev_nll'])==(pick['step'],pick['dev_nll'])
             if name==SAM_TEACHER:m='teacher'
             elif name.startswith('sam_s0_'):m='start'
             self.ingest(s['task'],m,s['seed'],name,ck)
+        if primary_only:self.teacher_nll()
 
     def array(self,task,m,k):return np.array([float(self.rows[task,m,s][k]) for s in SEEDS])
     def methods(self,t):
@@ -96,18 +130,22 @@ class Evidence:
         self.paired=[]
         for t in self.ids:
             n=len(self.docs[t,'ce',42]);draws=np.random.default_rng(20261215).integers(n,size=(2000,n))
+            lengths=np.array(self.ids[t][1]);assert np.all(lengths>0)
+            shots=np.random.default_rng(20261215).integers(len(lengths),size=(2000,len(lengths)))
+            denominator=lengths[shots].sum(axis=1)
             names=self.methods(t)
             for m in names:
-                for ref in dict.fromkeys(['ce']+(names if m in ('current','keep_mass') else [])):
+                for ref in dict.fromkeys(['ce']+(names if m in ('current','keep_mass') else (['dkd','kd'] if m=='gate' else []))):
                     if m==ref:continue
                     delta=self.array(t,ref,'test_nll')-self.array(t,m,'test_nll')
                     rd=self.array(t,m,'rougeL')-self.array(t,ref,'rougeL')
                     doc=np.stack([self.docs[t,m,i]-self.docs[t,ref,i] for i in SEEDS])
                     assert np.allclose(rd,doc.mean(axis=1),atol=1e-12,rtol=0)
+                    sums=np.stack([self.doc_loss[t,ref,i]-self.doc_loss[t,m,i] for i in SEEDS])
+                    assert np.allclose(sums.sum(1)/lengths.sum(),delta,atol=1e-11,rtol=0)
+                    lower,upper=np.quantile(sums.mean(0)[shots].sum(1)/denominator,[.025,.975])
+                    dev=self.array(t,ref,'dev_nll')-self.array(t,m,'dev_nll')
                     if m=='current':
-                        lengths=np.array(self.ids[t][1]);assert np.all(lengths>0)
-                        sums=np.stack([self.doc_loss[t,ref,i]-self.doc_loss[t,m,i] for i in SEEDS])
-                        assert np.allclose(sums.sum(1)/lengths.sum(),delta,atol=1e-11,rtol=0)
                         self.breadth[t,ref]=document_crosswalk(t,ref,lengths,sums.mean(0),doc.mean(0))
                     for j,seed in enumerate([*SEEDS,'mean']):
                         avg=seed=='mean';v=doc.mean(axis=0) if avg else doc[j]
@@ -116,7 +154,9 @@ class Evidence:
                             nll_gain=delta.mean() if avg else delta[j],sample_sd=delta.std(ddof=1) if avg else '',
                             better_nll=int((delta>0).sum()) if avg else '',delta_rouge=rd.mean() if avg else rd[j],
                             rouge_sd=rd.std(ddof=1) if avg else '',better_rouge=int((rd>0).sum()) if avg else '',
-                            lower_doc_ci=lo,upper_doc_ci=hi,gen_docs=n))
+                            lower_doc_ci=lo,upper_doc_ci=hi,gen_docs=n,dev_gain=dev.mean() if avg else dev[j],
+                            nll_docs=len(lengths),nll_doc_lo=lower if avg else '',nll_doc_hi=upper if avg else '',
+                            relative_ppl_pct=100*math.expm1(-(delta.mean() if avg else delta[j]))))
     def pair(self,t,m,ref):
         return [r for r in self.paired if (r['task'],r['method'],r['reference'])==(t,m,ref)]
 
@@ -147,8 +187,69 @@ def document_crosswalk(task,ref,lengths,sums,rouge):
     assert sum(out['all_nll_'+k] for k in mask)==len(lengths)
     return out
 
-def ledger(folder):
+def trajectory(e,folder):
+    """Pre-existing dev snapshots, not a new checkpoint selection rule."""
+    rows=[]
+    for task in ('smol','samsum'):
+        for seed in SEEDS:
+            current=(OUT.parent/f'phase5b/modern_runs/current_s{seed}' if task=='smol'
+                     else RUNS/f'samsum_current_{seed}')
+            gate=RUNS/f'{task}_gate_{seed}'
+            x,y=[load(d/'config.json') for d in (current,gate)]
+            assert x['mode']=='current' and y['mode']=='gate'
+            assert all(x[k]==y[k] for k in ('identity','teacher_sha256','core_sha256','snapshot_device',
+                                              'temperature','lam','eval_targets','data_manifest_sha256'))
+            assert x['lam']==x['temperature']==1 and not x['legacy_current']
+            left,right=[load(d/'selection.json') for d in (current,gate)]
+            assert len(left)==len(right)==3
+            for m,path,snap in [('current',current,left),('gate',gate,right)]:
+                best=min(snap,key=lambda a:a['dev_nll'])
+                assert best==snap[-1] and int(e.rows[task,m,seed]['selected_step'])==best['step']
+                verify(e.rows[task,m,seed]['dev_nll'],best['dev_nll'])
+            for stage,a,b in zip(('start','half','last'),left,right):
+                assert (a['targets'],a['step'])==(b['targets'],b['step'])
+                if stage=='start':verify(a['dev_nll'],b['dev_nll'])
+                rows.append(dict(task=task,seed=seed,stage=stage,targets=a['targets'],step=a['step'],
+                    current=a['dev_nll'],gate=b['dev_nll'],dev_gain=b['dev_nll']-a['dev_nll'],
+                    teacher=x['teacher_sha256'],start=x['identity']['S0_sha256'],plan=x['identity']['plan_sha256'],
+                    current_trace=sha(current/'selection.json'),gate_trace=sha(gate/'selection.json')))
+    writecsv(folder/'matched_dev.csv',rows)
+    return rows
+
+def primary_job(n):
+    return not (n.startswith(('teacher123_','probe123_','eval_teacher123_')) or
+                n in ('teacher_stop_probe','eval_sam_teacher_r1_resume','diagnostics'))
+
+def teacher_pair(e,folder):
+    """The second teacher changes the independent variable, not the seed count."""
+    from followup import PAIR, TEACHER, ORIGINAL_LOCK
+    lock=load(EXP/'teacher123_test_lock.json')
+    assert lock['parent_sha256']==sha(EXP/'modern_test_lock.json')==ORIGINAL_LOCK
+    assert lock['teacher_sha256']==TEACHER and not lock['test_used_for_selection']
+    assert set(lock['selection'])==set(PAIR)
+    other=Evidence();other.ids['smol']=e.ids['smol'];rows=[]
+    for n in PAIR:
+        m=n.split('_')[1]
+        cfg=summary(n)['config'];assert cfg['teacher_sha256']==TEACHER and cfg['seed']==42
+        assert cfg['identity']==summary('smol_gate_42')['config']['identity']
+        other.ingest('smol',m,42,n,'best.pt')
+    for seed,data in [(42,e),(123,other)]:
+        x,y=(data.rows['smol',m,42] for m in ['current','gate'])
+        verify(x['teacher_dev_nll'],y['teacher_dev_nll'])
+        for r in [x,y]:
+            idx=next(s for s in data.sources if s['run']==r['run'])
+            rows.append(dict(teacher_seed=seed,student_seed=42,method=r['method'],
+                teacher_dev_nll=x['teacher_dev_nll'],dev_nll=r['dev_nll'],step=r['selected_step'],
+                test_nll=r['test_nll'],rougeL=r['rougeL'],gate_minus_current_nll=y['test_nll']-x['test_nll'],
+                current_minus_gate_rouge=x['rougeL']-y['rougeL'],**idx))
+    writecsv(folder/'teacher_pair.csv',rows)
+    return rows
+
+def ledger(folder,primary_only=False):
     jobs=read();rows=[]
+    if primary_only:
+        jobs={n:j for n,j in jobs.items() if primary_job(n)}
+        assert len(jobs)==66 and all(j['status']!='running' for j in jobs.values())
     for j,r in jobs.items():
         row=dict(job=j,stage=r['category'],gpu=r['gpu'],status=r['status'],start_epoch=r['start'],
                  elapsed_h=(r['end']-r['start'])/3600 if 'end' in r else '',
@@ -158,12 +259,13 @@ def ledger(folder):
     writecsv(folder/'budget.csv',rows)
     total=sum(r['charge'] for r in jobs.values())/3600
     train=sum(r['charge'] for r in jobs.values() if r['category']=='train')/3600
-    assert total<=60 and train<=52
+    assert total<=41.92 and train<=51.95
     return train,total
 
-def optimization(folder):
+def optimization(folder,primary_only=False):
     data=[]
     for d in sorted(RUNS.iterdir()):
+        if primary_only and not primary_job(d.name):continue
         if not (d/'summary.json').is_file():continue
         s=summary(d.name);c=s['config'];steps=lines(d/'metrics.jsonl')
         assert len(steps)==s['steps'] and steps[-1]['targets']==s['targets'] and all(r['nonfinite']==0 for r in steps)
@@ -209,16 +311,35 @@ def times(folder):
 
 def diagnostic_table(folder):
     if read().get('diagnostics',{}).get('status')!='done':return []
-    data=lines(OUT/'diagnostics.jsonl');res=[]
+    data=lines(OUT/'diagnostics.jsonl');res=[];ends=[]
+    assert len(data)==2048
     for t in ('smol','samsum'):
-        for m in ('start','ce','current'):
+        for m in ('start','ce','current','gate'):
             block=[r for r in data if (r['task'],r['method'])==(t,m)]
             assert [r['doc'] for r in block]==list(range(256))
             assert all(0<=r['l1']<=r['keep_l1']+1e-5 and r['keep_l1']<=2*r['teacher_weight']+1e-5 for r in block)
             n=sum(r['n'] for r in block);rec=dict(task=t,method=m,docs=len(block),targets=n)
-            for k in ['off','gap','weight','teacher_weight','l1','keep_l1']:
+            for k in ['off','gap','weight','teacher_weight','l1','keep_l1','slope','negative','positive']:
                 rec[k]=sum(r[k] for r in block)/n
                 rec['doc_'+k]=MEAN(r[k]/r['n'] for r in block)
+            rec['active_count']=sum(int(r['off']) for r in block)
+            rec['negative_count']=sum(int(r['negative']) for r in block)
+            rec['negative_given_active']=rec['negative_count']/rec['active_count']
+            assert rec['negative']+rec['positive']<=rec['off']+1e-9
+            for name,prefix in [(m,''),('teacher','teacher_')]:
+                content=sum(r[prefix+'content'] for r in block)
+                end=sum(r[prefix+'end'] for r in block)
+                row=dict(task=t,method=name,targets=n,docs=len(block),content_nll=content/(n-len(block)),
+                    end_nll=end/len(block),nll=(content+end)/n,top1=MEAN(r[prefix+'top'] for r in block),
+                    median_end_rank=st.median(r[prefix+'rank'] for r in block))
+                if name!='teacher' or m=='start':ends.append(row)
+                else:
+                    prev=next(x for x in ends if x['task']==t and x['method']=='teacher')
+                    assert abs(prev['nll']-row['nll'])<1e-5
             res.append(rec)
     writecsv(folder/'diagnostics.csv',res)
+    writecsv(folder/'end_token_dev.csv',ends)
+    stop=load(OUT/'teacher_stop_probe.json')
+    assert [(s['doc'],s['cache']) for s in stop]==[(i,c) for i in range(4) for c in (True,False)]
+    writecsv(folder/'stop_probe.csv',stop)
     return res
