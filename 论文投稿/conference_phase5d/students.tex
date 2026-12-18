@@ -1,0 +1,25 @@
+\section{Which Supervision Reaches the Student?}
+\subsection{Two ways to handle a less confident teacher}
+Let $t$ and $s$ denote teacher and student distributions at temperature one. Here $y$ is the actual target, not a fixed end ID. Ordinary KD adds $\lambda\KL(t\Vert s)$ to CE~\cite{hinton}. For $a=s_y$, $b=t_y$, and $I=\mathbf{1}[b\ge a]$, Gate adds $\lambda I\KL(t\Vert s)$ instead. The denominator is the number of all response targets, not the number accepted. Current constructs a detached target
+\begin{equation}
+ q_y=u=\max(b,\sg(a)), \qquad
+ q_v=(1-u)t_v/(1-b)\quad (v\ne y)
+\end{equation}
+and uses $\CE+\lambda\KL(q\Vert s)$. Here $\sg$ denotes stop-gradient. Both rules use the existing student forward pass. The only difference when $a>b$ is that Current retains
+$\lambda(1-a)\KL(\bar t\Vert\bar s)$, where bars denote conditioning on $v\ne y$ and the coefficient is detached. This follows by the same chain rule as Eq.~\ref{eq:binary}, now applied to the observed token. Both rules give the same derivative on its logit at a common state. Their derivatives on other logits differ, so neither the next probability nor the final loss is protected.
+
+These objectives make a specific prediction worth testing. On the final token, an ordinary teacher KL can push a confident student away from the label. Gate and Current already suppress that component. If this conflict matters for transfer, correcting the teacher should improve ordinary KD more than it improves either selective rule. At non-final positions a change to $t_e$ also changes $t_y$ through normalization, and $e$ itself is among the alternatives. Even unchanged content odds do not imply identical gates or updates.
+
+\subsection{The original comparison}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{Original Smol results with the uncorrected teacher. NLL and ROUGE-L (R-L) are test means. Seed columns give CE minus method NLL; Gain and SD summarize the paired differences. Hours are mean training costs, not matched timing measurements.}\label{tab:smol}
+\past{smol}
+\end{table}
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{2pt}
+\caption{Original SAMSum results. Definitions follow Table~\ref{tab:smol}. The dialogue references are human-written; the outputs have not been rated by humans.}\label{tab:sam}
+\past{samsum}
+\end{table}
+
+Tables~\ref{tab:smol} and~\ref{tab:sam} show why CE alone is an insufficient control. Current improves over CE on both tasks, but Gate minus Current NLL is \OldSmol{} on Smol and \OldSam{} on SAMSum. All three pairs on each task follow the respective sign. The same ordering appears halfway through training and at the terminal development checkpoint. Both methods select the terminal checkpoint in every pair. \past{second}
+
+Current has higher mean ROUGE-L than Gate on both tasks. The paired document interval excludes zero on Smol but includes it on SAMSum. The NLL advantage over the adapted DKD baseline does not establish a generation advantage on either task (Appendix~\ref{app:baselines}). These results describe the original teachers, including their inability to select the designated marker.

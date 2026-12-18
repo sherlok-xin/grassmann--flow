@@ -1,0 +1,30 @@
+\section{Objective and Baseline Details}\label{app:baselines}
+\paragraph{Projection and the local derivative.}
+With $q_y=x$, minimizing $\KL(q\Vert t)$ fixes $\bar q=\bar t$ for $x<1$. The remaining Bernoulli KL has derivative $\log(x/(1-x))-\log(b/(1-b))$. Its minimum over $x\ge\sg(a)$ occurs at $x=\max(b,\sg(a))$, with the point mass obtained at $x=1$. Training uses $\KL(q\Vert s)$, not the projection divergence. With detached $w=(u-b)/(1-b)$, $q=(1-w)t+we_y$. The gradient of CE plus the training KL is
+\[
+ (1+\lambda w)(s-e_y)+\lambda(1-w)(s-t).
+\]
+This is adaptive CE/KD weighting at the gradient level. Removing the second term matches the weighting rule, not a replay of the weights along the same trajectory. It still requires a teacher. On Smol at seed 42 this weighted CE scores worse than CE (Table~\ref{tab:controls}).
+
+For $a>b$, the extra logit gradient of Current over Gate is zero at $y$ and $d_v=\lambda(1-a)(\bar s_v-\bar t_v)$ elsewhere. For a step $z-\eta d$, the derivative of $\log s_y$ at zero is $\sum_{v\ne y}s_vd_v$, which can be negative if $\bar t$ favors an already probable alternative. This is a local statement about logits, not an AdamW prediction. Conditional probabilities are computed using log-sum-exp after excluding the observed label.
+\begin{table}[htbp]\centering\small
+\caption{Original Smol seed-42 controls. Extra adaptation uses the student continuation training split. Neither intervention changes the recorded end symbol.}\label{tab:controls}
+\past{controls}
+\end{table}
+
+\paragraph{Loss comparisons.}
+All student losses use temperature one. Ordinary KD uses $\lambda=0.25$, carried from Smol to SAMSum, while Gate and Current use one. Thus the change within an objective holds its coefficient fixed, but the difference between responses to repair does not isolate the objective from its scale. Independent uses the same probability floor as Current but takes the reference probability from a separate, aligned CE continuation. The adapted DKD and AEKT without serialization were screened at 0.25 and 1 for one quarter of the budget. Lowest terminal development NLL at seed 42 selected DKD at 0.25 on each task. ATKD and ToDi received an earlier Smol-only screen. These are task adaptations, not reproductions of original scores.
+\begin{table}[htbp]\centering\small
+\caption{Current versus each original reference. Positive differences favor Current. Wins count student preparations with lower NLL. Intervals resample documents, not training runs.}
+\past{effects}
+\end{table}
+
+\section{Training Cost and Scope}
+The original timing comparison uses sixteen Smol batches on one RTX 3090, with four warm-up updates and three blocks of four. It includes update logging and cache I/O but not startup, validation or checkpoint writes. Historical CE continuations also created a cache, unlike pure CE in Table~\ref{tab:cost}. Independent requires both an extra trajectory and its use. Only consumers with identical starts and plans can share that trajectory. The marker fit is a teacher-side cost; it does not accelerate student inference.
+\begin{table}[htbp]\centering\small
+\caption{Original teacher, matched batches. SD is across block means. Hours elsewhere include overheads; these timings are not deployment latencies.}\label{tab:cost}
+\past{timing}
+\end{table}
+
+Original comparison. \past{clip} Our logs mark \texttt{CLIP\_SATURATION\_WARNING} at rates of at least 95\%. The same threshold does not imply the same rescaling. We did not vary clipping to identify its causal effect.
+\iflockedresults\input{tables/resources}\fi

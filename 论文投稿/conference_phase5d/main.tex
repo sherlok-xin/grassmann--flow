@@ -1,0 +1,61 @@
+\documentclass{svproc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype,xurl,placeins}
+\usepackage[hidelinks]{hyperref}
+\def\UrlFont{\rmfamily}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\CE}{\operatorname{CE}}
+\newcommand{\sg}{\operatorname{sg}}
+\newcommand{\past}[1]{\input{../conference_phase5c/tables/#1}}
+\input{tables/measures}
+\newif\iflockedresults
+\IfFileExists{tables/transfer.tex}{\lockedresultstrue}{\lockedresultsfalse}
+\begin{document}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\mainmatter
+\title{When One Token Reverses the Teacher Ranking in Summarization Distillation}
+\titlerunning{When One Token Reverses the Teacher Ranking}
+\author{Anonymous Authors}
+\authorrunning{Anonymous Authors}
+\iflockedresults\institute{Author information withheld for review}
+\else\institute{Development analysis and original student results only}\fi
+\maketitle
+
+\begin{abstract}
+A teacher can score worse than its student on a reference summary even when it predicts the words more accurately. We trace such a reversal to the response-end token in two summarization tasks. In the frozen output layer of an adapter-tuned Qwen3 base teacher, the designated marker shares its weight vector with \OtherRows{} other tokens. Its probability cannot exceed $1/\EqualRows$, and ordinary greedy decoding cannot select it. We fit a correction to this single output, holding the odds of every pair of other tokens fixed. On SmolTalk2 and SAMSum, the correction reduces development loss by \SmolDrop{} and \SamDrop{} nats per token, respectively, moving the teacher ahead of a fully fine-tuned CE student on both tasks. A single scalar accounts for over \MinPct{}\% of each decrease.
+\iflockedresults\input{tables/summary}\else
+This diagnosis changes the interpretation of the original distillation comparison: a poor aggregate teacher score does not imply poor supervision throughout a summary.
+\fi
+\keywords{Knowledge distillation, summarization, stopping, teacher evaluation}
+\end{abstract}
+
+\section{Introduction}
+A practitioner deciding whether to distill a summarization model might first compare teacher and student likelihood on held-out references. Suppose the teacher loses that comparison and also generates until the length cap. Both observations suggest that the teacher has little to offer. Yet a summary has two requirements: the model must predict what to say and decide when to stop. The second decision occurs once per reference but can reverse the ranking of two models.
+
+We encountered this combination in a warm-start study of distillation from a Qwen3-1.7B-Base teacher to a Qwen3-0.6B-Base student. Both models saw the same response format. We trained low-rank adapters in the teacher and updated all student parameters. On SAMSum the teacher exhausted its 128-token budget on every one of 801 retained test prompts. The reference marker was present in the training labels, and the decoder accepted it. The problem was upstream of the decoder: the frozen output layer could not distinguish this marker from dozens of other tokens.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/marker.pdf}
+\caption{Development loss of the same teacher before and after two output-only corrections. Both segments use the total number of response targets as denominator. The dashed line is the three-seed mean full-response NLL of the CE student. Moving one output changes both segments through normalization, but not the conditional distribution over other tokens. Lower is better.}\label{fig:marker}
+\end{figure}
+
+This constraint gives us a way to separate two interpretations of a weak teacher. If the teacher assigns poor relative probabilities to the words themselves, a change to one output cannot fix that distribution. If instead the problem lies in the probability allocated to the end marker, a single logit can move the teacher past the student. Figure~\ref{fig:marker} shows the latter pattern on both tasks.
+
+The consequence for students is a separate question. Standard forward-KL distillation asks students to imitate even the probability of a symbol that the teacher cannot emit greedily. A confidence gate already rejects some of these positions. A more selective correction rejects the objection to the label but continues to teach the distribution over alternatives. We compare these choices at matched student starts. The question is how much the teacher ranking tells us about the effect of changing supervision, not which objective wins on average across unrelated tasks.
+
+\input{method}
+\input{setting}
+\section{What Changes When the Marker Is Separated?}
+\input{tables/teacher}
+\iflockedresults\input{tables/heldout}\fi
+\input{students}
+\iflockedresults\input{tables/transfer}\fi
+\input{discussion}
+\FloatBarrier
+\bibliographystyle{spmpsci}
+\bibliography{references,boundary}
+\appendix
+\input{appendix}
+\end{document}

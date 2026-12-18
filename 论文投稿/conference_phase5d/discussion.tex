@@ -1,0 +1,17 @@
+\section{Related Work}
+\paragraph{Termination and adapter training.}
+A public report on LoRA adaptation of a Qwen2.5 base checkpoint describes failure to stop with a non-native marker.\footnote{\url{https://github.com/QwenLM/Qwen3/issues/1064}} We do not claim the first observation of a stopping failure. Yang et al.~\cite{yangstop} study disagreement over termination actions in on-policy distillation and show why matching the decoding stop set need not align the models. He et al.~\cite{hestop} study stop/continue supervision and repetition in on-policy self-distillation. Our study concerns a different interface: whether the frozen teacher can represent the supervised output before any student rollout. We separate changes to the teacher score from changes to students trained on gold prefixes. Selective training of token embeddings is also available in existing software.\footnote{\url{https://huggingface.co/docs/peft/en/package_reference/trainable_tokens}} An output-only correction keeps the input embeddings fixed.
+
+\paragraph{Selective supervision.}
+DKD~\cite{dkd} separates target and non-target supervision; AEKT~\cite{aekt} also uses a comparison with student confidence. ATKD~\cite{atkd} and ToDi~\cite{todi} adapt supervision across positions. The chain rule and token weighting are not our novelty claims. Our comparison holds the student objective fixed when changing the teacher and compares two selective objectives that differ only when the student is ahead. The two comparisons answer different questions.
+
+\section{Discussion and Limitations}
+A high teacher NLL may point to a genuine weakness in predicting the words, a failure to assign mass to a formatting symbol, or both. Before rejecting such a teacher we recommend checking the actual target IDs against the loaded output rows, reporting loss separately at final positions and checking free generation. Simply omitting the marker from evaluation would conceal a real decoding failure. A scalar offset is an inexpensive diagnostic for this particular constraint, not a substitute for testing the intended training recipe with a native marker.
+
+The evidence is limited to two English summarization settings in one model family. Teacher adaptation, data exposure and continuation budgets differ across tasks. We cannot attribute their differences to human versus synthetic references. The original test results motivated this follow-up, so the marker experiment is not an independent benchmark replication. Repeated student preparations share a teacher and base weights. The row fit itself is not replicated over teachers. We also do not compare against training with a native end token or updating the complete output head. Teacher generation uses a small fixed panel. ROUGE-L measures lexical overlap, not faithfulness, safety or human preference. We release aggregate measurements and code rather than source dialogues or predictions.
+
+\section{Conclusion}
+Separating one output reverses the development ranking of an adapter-tuned teacher and its fully trained CE student on two tasks, without improving the conditional distribution over other words. The marker accounts for this change in score, not for every error in generation.
+\iflockedresults\input{tables/closing}\else
+The original student comparisons also caution against treating the teacher score as a summary of all supervision: selecting which tokens to trust changes the result.
+\fi

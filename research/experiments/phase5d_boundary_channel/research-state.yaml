@@ -1,5 +1,10 @@
 phase: phase5d_boundary_channel
-status: protocol_locked
+status: paired_students_running
+registration: 1a71fe3
+decision_commit: fc351cc95611a2b9f1513a9611e67009b5d0a4a7
+teacher_decision: teacher_gate.json
+manuscript: 论文投稿/conference_phase5d/main.tex
+parent_final: a74af47ae194d4f69ef076cae3d57936cf7ad921
 parent: a0e765c3ee7532d5aeacb5ee2b573e6e433f14dd
 parent_ledger_sha256: 2149daaf188cc960bbf1b4a5aabc53cb3f0cf95ac634570af9a0ccd971402635
 parent_gpu_h: 39.777550351685946

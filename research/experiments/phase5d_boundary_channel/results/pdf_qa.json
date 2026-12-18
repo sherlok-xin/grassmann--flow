@@ -1,0 +1,57 @@
+{
+  "stage": "development analysis plus original student results",
+  "pages": [
+    {
+      "page": 1,
+      "chars": 2366
+    },
+    {
+      "page": 2,
+      "chars": 2079
+    },
+    {
+      "page": 3,
+      "chars": 2551
+    },
+    {
+      "page": 4,
+      "chars": 2922
+    },
+    {
+      "page": 5,
+      "chars": 2481
+    },
+    {
+      "page": 6,
+      "chars": 2830
+    },
+    {
+      "page": 7,
+      "chars": 2405
+    },
+    {
+      "page": 8,
+      "chars": 2820
+    },
+    {
+      "page": 9,
+      "chars": 2983
+    },
+    {
+      "page": 10,
+      "chars": 2436
+    },
+    {
+      "page": 11,
+      "chars": 1968
+    },
+    {
+      "page": 12,
+      "chars": 614
+    }
+  ],
+  "sha256": "56da5cd082e17972219c0e36ce83f0ac508a3ae7bb5c6663f5b1922a454e520b",
+  "underfull": 1,
+  "references": 13,
+  "inspection": "Rendered all pages. Automated text bounds, references, and log checks; not a human sign-off."
+}

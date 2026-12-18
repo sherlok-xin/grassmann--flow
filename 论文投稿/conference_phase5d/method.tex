@@ -1,0 +1,34 @@
+\section{One Output, Two Distinct Loss Decompositions}
+\label{sec:audit}
+Let $e$ be the recorded response-end ID. Each of $D$ documents contributes one final $e$ and at least one other target. Let $N$ count all response targets, $\rho=D/N$, and $p(v\mid h)$ denote the predictive distribution at a reference prefix with final hidden state $h$. Throughout, NLL is a token mean in nats. Splitting by the position of the reference target gives
+\begin{equation}
+ L=(1-\rho)L_{\mathrm{nonfinal}}+\rho L_{\mathrm{end}}.
+ \label{eq:pos}
+\end{equation}
+Each component on the right is a mean over its own positions. The non-final loss still includes competition from the end marker. To isolate the relative probabilities of other words, write $a=p(e\mid h)$ and $p_-(v)=p(v\mid h)/(1-a)$ for $v\ne e$. Denote by $H$ the mean binary log loss of $a$ against $\mathbf{1}[y=e]$ at \emph{all} positions. The chain rule gives a second decomposition,
+\begin{equation}
+ L=H+(1-\rho)L_{-},\qquad L_{-}=
+ \frac{-1}{N-D}\sum_{i:y_i\ne e}\log p_{-,i}(y_i).
+ \label{eq:binary}
+\end{equation}
+For example, moving probability toward the marker too early increases $L_{\mathrm{nonfinal}}$ without changing $L_{-}$. Neither component measures factual accuracy.
+
+\subsection{A constraint in the frozen head}
+Suppose a bias-free linear output map assigns $K$ IDs, including $e$, exactly the same row. Their logits coincide for every $h$. The softmax denominator includes at least $K$ copies of the numerator of $p(e\mid h)$, hence
+\begin{equation}
+ p(e\mid h)\le 1/K,\qquad L\ge (1-\rho)L_{-}+\rho\log K .
+ \label{eq:floor}
+\end{equation}
+The second inequality follows because each final loss is at least $\log K$ and each non-final binary loss is nonnegative. It holds at any hidden state; the numerical bound depends on the measured $L_{-}$. If a tied row has a smaller ID, first-index argmax cannot return $e$, even when this group has the highest logit. The argument assumes no ID-specific masking, logit processing or tie-breaking intervention.
+
+We compare every stored output row with row 151645 in both pinned BF16 base models, then repeat the teacher check after loading each adapter. The vocabulary has \VocabSize{} rows. We find \EqualRows{} equal rows in the teacher, including 151644. The tied input and output weights remain frozen, with no output bias. The smaller base has \StudentRows{} equal rows before fine-tuning. Its full-parameter updates need not preserve these equalities. This is a property of the specific checkpoints and adaptation choices. It is not a general consequence of low-rank adaptation. The native end-of-text token, 151643, is a separate valid stopping action outside the teacher group.
+
+\subsection{A controlled intervention}
+We leave the teacher, its input embeddings and every output logit other than $z_e$ unchanged. At each prefix we add $\delta(h)$ to $z_e$. With $m=z_e-\log\sum_{v\ne e}\exp z_v$, the new marker probability is $\sigma(m+\delta(h))$. Since the other logits are unchanged, $p_-$ is identical and every change in $L$ is exactly a change in $H$ on the same gold prefixes. Generated prefixes need not remain the same.
+
+We compare the original teacher with three controls. \textit{Swap} exchanges the logits of 151643 and 151645 without fitting. It keeps the decoder stopping set fixed but can change $p_-$. It is not a retraining experiment with native labels. \textit{Bias} sets $\delta=b$ and fits the intercept by matching the sum of marker probabilities to the number of final targets. \textit{Row} allows a context-dependent correction,
+\begin{equation}
+ \delta(h)=b+w^\top h/R,\qquad
+ \min_{b,w}\ H_{\mathrm{train}}(b,w)+\tfrac{10^{-5}}{2}\|w\|_2^2 .
+\end{equation}
+Here $R$ is the root mean square vector norm on the calibration targets. Row has 2,049 parameters. We initialize $w=0$ and $b$ at the scalar solution, then run L-BFGS with a strong Wolfe line search for at most 100 iterations. The offset is computed in FP32. We do not change an input embedding or train the teacher backbone.
