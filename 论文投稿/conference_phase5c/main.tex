@@ -210,7 +210,7 @@ Pure CE has no teacher, reference forward or cache. Current took \CostCE{} times
 \section{Discussion and Limitations}
 A confident student may simply recognize the wording of a reference. A teacher may favor a different, equally valid summary. Neither likelihood on one reference nor lexical overlap distinguishes a factual correction from a stylistic change. Human-written references do not provide human judgments of the generated text.
 
-The main comparisons share pretrained weights, tokenization and one adapted teacher per task. Pairing reduces variation between students but gives little evidence about variation across teachers. The students train all parameters, whereas the teachers train adapters. Both teachers have worse development likelihood than the prepared students. The domains, exposure, budgets and annotation also differ. These results do not establish what a stronger teacher would do, or whether human authorship explains the reversal.
+The main comparisons share pretrained weights, tokenization and one adapted teacher per task. Pairing reduces variation between students but gives little evidence about variation across teachers. The students train all parameters, whereas the teachers train adapters. Both teachers have higher full-response development NLL than the prepared students, but the final marker contributes disproportionately to this comparison. The domains, exposure, budgets and annotation also differ. These results do not establish what a stronger teacher would do, or whether human authorship explains the reversal.
 
 \section{Conclusion}
 \input{tables/conclusion}
@@ -239,17 +239,13 @@ We check token formulas against a double-precision oracle and compare two FP32 n
 \FloatBarrier
 \section{Earlier Controls and Counterexamples}
 \label{app:history}
-Table~\ref{tab:history} reports separate seed-42 development experiments. On WikiText-2 (WT2)~\cite{wikitext}, Independent used $T=1,\lambda=5$, whereas tuned KD used $T=2,\lambda=5$. Fixed start replaces the evolving reference with the prepared student. Batch mean replaces each adaptive weight by the optimizer-batch average. A training-trace mean gives the constant effective coefficient \WTCoef{}; the scaled version also applies a global factor of \WTScale{}. The 19-epoch KD run approximately matches the observed cost of the 10-epoch two-stage procedure. Several simpler controls have lower development NLL. This is not a common-temperature or exact compute match.
+Table~\ref{tab:history} reports seed-42 development results. On WikiText-2 (WT2)~\cite{wikitext}, Independent used $T=1$ and tuned KD used $T=2$, both at $\lambda=5$. Fixed start uses the prepared student throughout. We also average adaptive weights over a batch or the full trace (coefficient \WTCoef{}, optional scale \WTScale{}). Several simpler controls do better, including 19-epoch KD at roughly the cost of the two 10-epoch stages.
 
 \begin{table}[htbp]\centering\small
 \caption{Exploratory controls. NLL is reported at the selected and terminal checkpoints. GPU hours are actual allocations for the approximate cost comparison only.}\label{tab:history}
 \input{tables/legacy}
 \end{table}
-On Smol, the batch mean instead hurts Independent. Permuting non-target identities while retaining the reference probability yields selection of the start. This destructive intervention is not ordinary regularization and does not isolate the student-ahead subset. In a separate TinyStories pilot~\cite{tinystories}, Independent ($T=1,\lambda=5$) also selects the start and loses to CE and KD ($T=1,\lambda=0.25$). We do not pool these language-model results with summarization.
+On Smol, batch averaging hurts Independent. Permuting alternative tokens at fixed reference probability selects the start, but does not isolate student-ahead positions. On TinyStories~\cite{tinystories}, Independent ($T=1,\lambda=5$) also selects the start and loses to CE and KD ($T=1,\lambda=0.25$).
 
-\begin{table}[!htbp]\centering\small
-\caption{WT2: mean control NLL of a CE fork minus that of an Independent fork after each horizon. All states belong to one Independent trajectory.}\label{tab:forks}
-\input{tables/forks}
-\end{table}
-Each pair of AdamW forks in Table~\ref{tab:forks} shares optimizer state and batches. The mean gain changes sign with horizon. All forks come from one trajectory and do not estimate the gain over CE from the original start.
+On WT2 we fork AdamW at three states of one Independent trajectory, sharing batches and optimizer state within pairs. \input{tables/forks} These local contrasts do not measure gain over CE from the original start.
 \end{document}

@@ -1,0 +1,9 @@
+doc,cache,length,ended,unique_tokens,same_as_cached,stop_ids
+0,True,128,False,32,True,"[151645, 151643]"
+0,False,128,False,29,False,"[151645, 151643]"
+1,True,128,False,44,True,"[151645, 151643]"
+1,False,128,False,44,True,"[151645, 151643]"
+2,True,128,False,37,True,"[151645, 151643]"
+2,False,128,False,44,False,"[151645, 151643]"
+3,True,128,False,50,True,"[151645, 151643]"
+3,False,128,False,63,False,"[151645, 151643]"

@@ -1,0 +1,32 @@
+{
+  "checkpoints": {
+    "teacher123_current_42/best.pt": "785130b5a138ec38e75c4c0ce18bcdbafac23cd775d9e28c4c30e32ad0083e75",
+    "teacher123_gate_42/best.pt": "e59dca33154f97f9a01704bb4fdc933f8542390a763e16931eb6d25963a3f184"
+  },
+  "selection": {
+    "teacher123_current_42": {
+      "task": "smol",
+      "mode": "current",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 2942,
+      "dev_nll": 0.5376750847371309
+    },
+    "teacher123_gate_42": {
+      "task": "smol",
+      "mode": "gate",
+      "seed": 42,
+      "lam": 1.0,
+      "step": 2942,
+      "dev_nll": 0.539359481905641
+    }
+  },
+  "teacher_sha256": "d356f7390ecf55a2bbd29059955dc4983d437e63b62f8fcc68ff8cf038baeb48",
+  "manifest_sha256": {
+    "samsum": "e8d7b3ba3326fca90028ece47d96af86c6f3023d2018762c0908d043cc898a44",
+    "smol": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d"
+  },
+  "parent_sha256": "78f5812513ea3254489c85008c0d75922fa6f285f5dadc09db80a7e69c64cb87",
+  "prior_test_exposed": true,
+  "test_used_for_selection": false
+}

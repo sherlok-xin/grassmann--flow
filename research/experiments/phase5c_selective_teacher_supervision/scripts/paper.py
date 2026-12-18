@@ -56,8 +56,9 @@ def legacy(e):
     for m,r in ts.items():rows.append(['TinyStories',LABEL['A' if m=='reference' else m],score(r['selected_dev_nll']),score(r['final_dev_nll']),'--'])
     tab('legacy','llrrr',['Task','Intervention','Selected','Last','GPU h'],rows)
     f={r['H']:r for r in csvrows(A/'fork_horizon_summary.csv') if r['action']=='reference'}
-    tab('forks','lrrrr',['Steps',*f.keys()],[['Gain',*[diff(x['mean_A_H_across_states']) for x in f.values()]],
-         ['Positive states',*[x['positive_states']+'/'+x['states'] for x in f.values()]]])
+    tex('forks', 'After '+', '.join(f)+' steps, mean control NLL (CE minus Independent) is '
+        +', '.join(diff(x['mean_A_H_across_states'])+' ('+x['positive_states']+'/'+x['states']+' positive)'
+                   for x in f.values())+', respectively.')
     controls=[]
     for m,l in [('ce','CE'),('weighted_ce','Weighted CE'),('kd','KD'),('current','Current'),('kd_adapted','KD + extra teacher tuning'),('current_adapted','Current + extra teacher tuning')]:
         r=e.rows['smol',m,42];controls.append([l,score(r['dev_nll']),score(r['test_nll']),score(r['rougeL'])])
@@ -229,6 +230,10 @@ def render_supplement(e,folder,pair):
     cached,plain=[sum(r['ended']=='True' for r in stops if r['cache']==k) for k in ['True','False']]
     def end(m,k):
         return float(next(r[k] for r in ends if r['task']=='samsum' and r['method']==m))
+    def contrast(t,k):
+        scores={r['method']:float(r[k]) for r in ends if r['task']==t}
+        assert (scores['teacher']<scores['ce'])==(k=='content_nll')
+        return f"{scores['teacher']:.3f} vs. {scores['ce']:.3f}"
     tex('stop',r'''\paragraph{Teacher decoding.}
 The SAMSum teacher reached the length cap without a stop marker on '''
         +str(round(s['truncated']*801))+r''' of 801 test cases (ROUGE-L '''+score(s['rougeL'])+'). '
@@ -236,7 +241,12 @@ The SAMSum teacher reached the length cap without a stop marker on '''
         +f'On four development prompts, {cached} cached and {plain} uncached generations stopped. '
         +'With gold prefixes on 256 development documents, the end marker was the top prediction on '
         +f"{100*end('teacher','top1'):.1f}"+r'\% for the teacher and '+f"{100*end('ce','top1'):.1f}"
-        +r'\% for CE (seed 42). KD uses reference prefixes, never teacher generations.')
+        +r'\% for CE (seed 42). KD uses reference prefixes, never teacher generations. '
+        +r'On the first 256 development examples per task, excluding just the final marker reverses the teacher--CE ranking. '
+        +f"Teacher vs. CE non-final NLL is {contrast('smol','content_nll')} on Smol and "
+        +f"{contrast('samsum','content_nll')} on SAMSum. The corresponding losses on the final marker are "
+        +f"{contrast('smol','end_nll')} and {contrast('samsum','end_nll')}. "
+        +'The full response score therefore obscures where the teacher is informative.')
     q=pair[2];x=q['gate_minus_current_nll']
     tex('second',r'''\paragraph{Second teacher.}
 After inspecting the main tests, we repeated only the Smol comparison at student seed 42 with an independently adapted teacher (seed 123). We kept both training plans fixed and locked both checkpoints by development NLL before scoring. Teacher development NLL was '''
@@ -312,9 +322,9 @@ def main():
     (folder/'logit_check.json').write_text(json.dumps(verify_slopes(),indent=2)+'\n')
     from paired_plot import plot
     plot(folder)
-    matched(e,folder,args.primary)
     if final:
         cost=times(folder);diag=[] if args.primary else diagnostic_table(folder);timing_table(cost);interpretation(e,cost,diag)
+    matched(e,folder,args.primary)
     legacy(e);primary(e);screen(final);macros(e,final,cost,diag)
     report(e,folder,final,cost,train,total,diag)
     print(folder,len(e.rows),'endpoints')
