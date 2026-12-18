@@ -1,0 +1,12 @@
+phase: phase5d_boundary_channel
+status: protocol_locked
+parent: a0e765c3ee7532d5aeacb5ee2b573e6e433f14dd
+parent_ledger_sha256: 2149daaf188cc960bbf1b4a5aabc53cb3f0cf95ac634570af9a0ccd971402635
+parent_gpu_h: 39.777550351685946
+new_max_gpu_h: 19.95
+all_in_max_gpu_h: 60
+monitor: outputs/phase5d/hourly.jsonl
+protocol: PROTOCOL.md
+stopping_rule: fixed_intervention_and_precommitted_paired_contrasts_or_cap
+selection: dev_only
+prior_test_exposure: true
