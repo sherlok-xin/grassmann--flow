@@ -38,7 +38,7 @@ class Budget:
     def __enter__(self):self.check();return self
     def __exit__(self,*exc):return False
 
-def launch(gpu,job,script,args,hours,category='train'):
+def launch(gpu,job,script,args,hours,category='train',*,limits=None):
     if category not in ('train','eval','timing'):raise ValueError(category)
     assert '/' not in job and hours>0
     with locked():
@@ -48,6 +48,9 @@ def launch(gpu,job,script,args,hours,category='train'):
         reserve=round(hours*3600)+30
         charged=sum(x['charge'] for x in jobs.values())
         train=sum(x['charge'] for x in jobs.values() if x['category']=='train')
+        if limits is not None:
+            if charged+reserve>limits[0]*3600 or (category=='train' and train+reserve>limits[1]*3600):
+                return 'budget'
         if os.environ.get('P5C_FOLLOWUP')=='1' and charged+reserve>41.92*3600:return 'budget'
         if charged+reserve>59.95*3600 or (category=='train' and train+reserve>51.95*3600):return 'budget'
         cmd=[sys.executable,'-u',str(HERE/script),'--gpu',str(gpu),'--max-hours',str(hours),*map(str,args)]

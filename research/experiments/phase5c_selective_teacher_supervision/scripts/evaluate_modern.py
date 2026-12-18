@@ -18,7 +18,7 @@ RECOVERED_NLL='62ea4dd57c1f9d40d50fa4cf5d3f987a9c9c2e5e597ea7a552d2c417eba6c933'
 RECOVERED_GEN='c51d21038e4c88fe636eceb783c9d30c7d7e251ff63220dd0f5370247d3e433d'
 
 
-def main():
+def main(*,extension=None):
     p=argparse.ArgumentParser();p.add_argument('--gpu',type=int,required=True);p.add_argument('--run',required=True)
     p.add_argument('--resume-teacher',action='store_true')
     p.add_argument('--checkpoint',choices=['best.pt','s0.pt'],default='best.pt');p.add_argument('--max-hours',type=float,default=.75);a=p.parse_args()
@@ -26,6 +26,9 @@ def main():
     from prepare_modern import sha
     from followup import PAIR, ORIGINAL_LOCK, TEACHER
     lockpath=PHASE/('teacher123_test_lock.json' if a.run in PAIR else 'modern_test_lock.json')
+    if extension is not None:
+        assert not a.resume_teacher and a.checkpoint=='best.pt' and a.run.startswith('fixed_')
+        lockpath=extension.D/'student_lock.json'
     lock=json.loads(lockpath.read_text())
     if a.run in PAIR:
         assert lock['parent_sha256']==sha(PHASE/'modern_test_lock.json')==ORIGINAL_LOCK
@@ -34,7 +37,7 @@ def main():
         assert (a.run,a.checkpoint)==('sam_teacher_r1','best.pt') and sha(lockpath)==ORIGINAL_LOCK
     key=a.run+'/'+a.checkpoint
     if key not in lock['checkpoints']:raise ValueError('checkpoint is not in the frozen development-selected test lock')
-    runs=ROOT/'outputs/phase5c/modern_runs'
+    runs=ROOT/'outputs/phase5c/modern_runs' if extension is None else extension.RUNS
     path=runs/a.run/a.checkpoint
     if sha(path)!=lock['checkpoints'][key]:raise ValueError('checkpoint hash mismatch')
     if not idle(a.gpu):raise RuntimeError('GPU no longer idle')
@@ -48,7 +51,7 @@ def main():
     from rouge_score import rouge_scorer
     from budget import Budget
     torch.set_num_threads(4)
-    out=ROOT/'outputs/phase5c/modern_evaluation'/(a.run+'_'+a.checkpoint.replace('.pt',''))
+    out=runs.parent/'modern_evaluation'/(a.run+'_'+a.checkpoint.replace('.pt',''))
     prior=[]
     if a.resume_teacher:
         assert sha(out/'test_nll_documents.json')==RECOVERED_NLL and sha(out/'generations.jsonl')==RECOVERED_GEN
@@ -96,6 +99,8 @@ def main():
                 loss=float(torch.nn.functional.cross_entropy(z[:,:-1].float().reshape(-1,z.size(-1)),labels.reshape(-1),ignore_index=-100,reduction='sum'))
                 count=int((labels!=-100).sum());total+=loss;targets+=count
                 rows.append(dict(document_hash=doc['document_hash'],nll_sum=loss,targets=count))
+                if extension is not None:
+                    rows[-1].update(extension.components(z,labels,loss))
         (out/'test_nll_documents.json').write_text(json.dumps(rows,separators=(',',':'))+'\n')
         nll_seconds=time.monotonic()-nll_start;generation_start=time.monotonic()
         scorer=rouge_scorer.RougeScorer(['rougeL'],use_stemmer=True);scores=[]

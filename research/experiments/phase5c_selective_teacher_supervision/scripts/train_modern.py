@@ -20,7 +20,7 @@ sys.path.append(str(BASE))
 OUT=ROOT/'outputs/phase5c/modern_runs'
 
 
-def main():
+def main(*,boundary=None):
     p=argparse.ArgumentParser()
     p.add_argument('--gpu',type=int,required=True);p.add_argument('--name',required=True)
     p.add_argument('--role',choices=['teacher','preparation','continuation'],required=True)
@@ -69,7 +69,7 @@ def main():
     if a.cache_gold and (a.mode!='ce' or a.role!='continuation'):raise ValueError('cache only the independent CE continuation')
     if a.role!='continuation' and a.mode!='ce':raise ValueError('preparation/teacher must use CE only')
     if a.targets<=0:raise ValueError('positive target budget required')
-    out=OUT/a.name;out.mkdir(parents=True,exist_ok=False)
+    out=(OUT if boundary is None else boundary.RUNS)/a.name;out.mkdir(parents=True,exist_ok=False)
     with Budget(a.name,a.gpu,a.max_hours) as budget:
         start=time.monotonic();assets=json.loads((PHASE/'modern_assets.json').read_text())
         manifest_path=PHASE/'modern_data.json' if a.task=='smol' else HERE.parent/'samsum_data.json'
@@ -169,6 +169,8 @@ def main():
             steps=total,warmup_steps=warmup,test_access=False,selected_including_S0=True,
             response_mask='assistant response plus im_end only; final batch shortened to exact target budget',
             evaluation_split='four training probes only' if a.smoke_steps else 'selection dev')
+        if boundary is not None:
+            config['boundary']=boundary.attach(teacher,a,teacher_hash,config)
         (out/'config.json').write_text(json.dumps(config,indent=2)+'\n')
         (out/'plan.json').write_text(json.dumps(plan,separators=(',',':'))+'\n')
         cache=None
@@ -208,6 +210,8 @@ def main():
         best=evaluate(model,'0');initial=best;best_step=0;selected=[dict(step=0,targets=0,dev_nll=best)]
         if not a.smoke_steps:save_weights(out/'best.pt')
         teacher_dev=evaluate(teacher,'teacher') if teacher is not None else None
+        if boundary is not None and not a.smoke_steps:
+            assert abs(teacher_dev-config['boundary']['expected_teacher_dev'])<5e-4
         trained=0;clips=0;norm_sum=0.;update_sum=0.;nonfinite=0;next_eval=a.eval_targets;update_seconds=[]
         torch.cuda.reset_peak_memory_stats()
         def get_rng():return dict(python=random.getstate(),numpy=np.random.get_state(),cpu=torch.get_rng_state(),cuda=torch.cuda.get_rng_state())
