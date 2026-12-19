@@ -14,3 +14,15 @@ conditional content loss on Smol, not SAMSum. The scalar accounts for
 likelihood to Row. Native output swapping makes likelihood worse.
 See results/bound.csv, teacher_dev.csv and dev_pairs.csv. These do not
 measure held-out student gains under the new teacher.
+
+Locked test: in all six original KD/CE pairs, KD wins on non-final
+positions but loses overall. With Row, ordinary KD beats CE on all three
+SAMSum starts, and Current overtakes Gate on all three. Changing teachers
+helps ordinary KD most in NLL, not in student generation. The Smol
+sensitivity pair retains its ordering. Neither additional task replication
+nor a scalar-vs-Row student comparison is available.
+
+Post hoc replay: Row keeps exact prefixes of the original greedy outputs
+on 256/256 prompts. Against permuted lengths, mean ROUGE-L improves by
+0.09258 on Smol and 0.06731 on SAMSum. Precision rises but recall falls
+on both. See results/prefix_audit.json and results/component_intervals.csv.

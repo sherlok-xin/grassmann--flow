@@ -1,0 +1,60 @@
+\subsection{Downstream change under the same correction}
+We locked all checkpoints by development NLL before scoring the new runs on test. Table~\ref{tab:studentchanges} compares each objective under the two teachers. The interaction is the change in the Gate minus Current gap. The intervention affects the entire training run, not just the final positions.
+\begin{table}[htbp]\centering\scriptsize\setlength{\tabcolsep}{2.2pt}
+\caption{Students trained with Row. Scores are test means. Seed columns and Mean are paired NLL gains relative to the same loss with the original teacher. SD is across starts; h is mean charged training time.}\label{tab:studentchanges}
+\begin{tabular}{@{}llrrrrrrrr@{}}\toprule
+Task & Loss & NLL & R-L & 42 & 123 & 456 & Mean & SD & h \\
+\midrule
+SAMSum & KD & 1.3195 & 0.4186 & $+0.00712$ & $+0.00726$ & $+0.00731$ & $+0.00723$ & 0.00009 & 0.58 \\
+ & Gate & 1.3162 & 0.4179 & $+0.00226$ & $+0.00155$ & $+0.00280$ & $+0.00221$ & 0.00063 & 0.55 \\
+ & Current & 1.3147 & 0.4187 & $+0.00445$ & $+0.00444$ & $+0.00592$ & $+0.00494$ & 0.00085 & 0.57 \\
+\midrule
+Smol & Gate & 0.5387 & 0.6470 & $+0.00002$ & -- & -- & $+0.00002$ & -- & 2.20 \\
+ & Current & 0.5367 & 0.6473 & $+0.00046$ & -- & -- & $+0.00046$ & -- & 2.28 \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[htbp]\centering\small
+\caption{Student generation with Row. R-L change is relative to the same objective under the original teacher. Length excludes the stop; Empty and Cap are percentages.}\label{tab:generation}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Task & Method & $\Delta$R-L & Document interval & Length & Empty & Cap \\
+\midrule
+SAMSum & KD & $-0.00046$ & $[-0.0034,+0.0025]$ & 21.5 & 0.0 & 0.3 \\
+ & Gate & $-0.00192$ & $[-0.0048,+0.0008]$ & 21.2 & 0.0 & 0.2 \\
+ & Current & $-0.00246$ & $[-0.0053,+0.0005]$ & 21.4 & 0.0 & 0.3 \\
+\midrule
+Smol & Gate & $+0.00148$ & $[-0.0016,+0.0047]$ & 41.6 & 0.0 & 1.6 \\
+ & Current & $-0.00472$ & $[-0.0076,-0.0020]$ & 41.4 & 0.0 & 1.6 \\
+\bottomrule\end{tabular}
+\end{table}
+
+On SAMSum, Gate minus Current NLL (Table~\ref{tab:studentci}) changes from $-0.00127$ to $+0.00146$ (SD 0.00071). The paired shift is $+0.00273$ (SD 0.00048; 95\% document interval $[+0.0020,+0.0035]$). Ordinary KD gains $+0.00723$ from changing teachers. This exceeds the corresponding gains for Gate and Current by $+0.00503$ and $+0.00229$, respectively. Both comparisons hold for all three seeds, as predicted. The KD coefficient differs across objectives, so this is a comparison of fixed recipes.
+
+\begin{table}[htbp]\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\caption{Student test NLL differences in $10^{-3}$ nats per target, averaged over three starts. Only the first row is Smol. Earlier plus End and the last two columns each sum to Full up to rounding. Shift is the Row gap minus the original gap. The last block compares teachers within each loss.}\label{tab:parts}
+\begin{tabular}{@{}lllrrrrr@{}}\toprule
+Task & Contrast & Teacher & Full & Earlier & End & $H$ & $(1-\rho)L_-$ \\
+\midrule
+Smol & CE $-$ KD & Original & -0.658 & +4.559 & -5.217 & -4.812 & +4.154 \\
+SAMSum & CE $-$ KD & Original & -2.055 & +6.688 & -8.743 & -3.678 & +1.623 \\
+ &  & Row & +5.176 & +4.605 & +0.571 & +0.329 & +4.848 \\
+\midrule
+ & Gate $-$ Current & Original & -1.267 & +0.515 & -1.782 & -0.729 & -0.538 \\
+ &  & Row & +1.463 & +1.227 & +0.236 & +0.020 & +1.443 \\
+ &  & Shift & +2.730 & +0.712 & +2.018 & +0.749 & +1.982 \\
+\midrule
+ & KD & Orig. $-$ Row & +7.231 & -2.083 & +9.314 & +4.007 & +3.224 \\
+ & Gate & Orig. $-$ Row & +2.206 & -4.632 & +6.839 & +2.188 & +0.018 \\
+ & Current & Orig. $-$ Row & +4.937 & -3.920 & +8.857 & +2.937 & +2.000 \\
+\bottomrule\end{tabular}
+\end{table}
+
+\subsection{Why the sign changes}
+With the original teacher, ordinary KD lowers loss on non-final targets and on words conditional on not ending in all six pairs. In each pair the penalty on the last target more than cancels the first gain (Table~\ref{tab:parts}). On SAMSum, changing the teacher reverses the sign of KD relative to CE in all three runs. Current also improves over CE by $+0.00996$ (SD 0.00080).
+
+The two decompositions answer different questions. In all nine SAMSum comparisons within an objective, Row improves full student NLL but worsens non-final NLL. That does not imply worse relative word probabilities. Placing more mass on the stop competes with the gold word at earlier positions. Conditional on not stopping, KD and Current actually improve, while the mean change for Gate is close to zero. The fixed-prefix invariance applies to the teacher, not to a student retrained on its probabilities.
+
+The selective ranking also reverses for all three starts. Even with the original teacher, Current beats Gate at non-final positions on average, but loses more at the end. With Row it wins on both components. This accounting does not identify which training positions caused the changes.
+
+The increase in teacher ROUGE-L does not carry over to the students. All three SAMSum means decline relative to training under the original teacher, and all three paired intervals include zero (Table~\ref{tab:generation}).
+
+At Smol seed 42, Gate minus Current NLL is $+0.00200$ with Row, a shift of $+0.00044$. The ranking does not flip. Current loses ROUGE-L despite a small NLL improvement. This pair is a sensitivity check, not a three-seed replication.

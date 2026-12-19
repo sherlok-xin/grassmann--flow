@@ -167,7 +167,7 @@ def student_rows(task,ids,n,lock):
         record(folder,meta,e,data,index)
     return rows,scores,runs
 
-def contrasts(task,scores,n,teacher):
+def contrasts(task,scores,n,teacher,breakdown=None):
     results=[]
     def add(label,seeds,terms):
         # Positive = lower NLL and higher RL for the treatment. No reference rounding.
@@ -185,6 +185,18 @@ def contrasts(task,scores,n,teacher):
         results.extend(individual)
         avg=tuple(np.mean(a,axis=0) for a in zip(*values))
         q=one('mean',avg)
+        if breakdown is not None:
+            # Secondary analysis. Keep the archived full-loss contrast as primary.
+            # Both decompositions have the same denominator, including final tokens.
+            for field,j in [('nonfinal_part',1),('marker_part',2),('hazard_part',3),('conditional_part',4)]:
+                x=np.asarray([v[field] for v in individual])
+                lo,hi=interval(avg[2][:,j],n)
+                breakdown.append(dict(task=task,contrast=label,part=field,n_seeds=len(x),
+                    documents=len(n),targets=n.sum(),mean=q[field],positive=int((x>0).sum()),
+                    sd=x.std(ddof=1) if len(x)>1 else '',lo=lo,hi=hi))
+            for v in [*individual,q]:
+                check(v['nonfinal_part']+v['marker_part'],v['gain'],1e-6)
+                check(v['hazard_part']+v['conditional_part'],v['gain'],1e-6)
         for field,a,den in [('gain',avg[0],n),('delta_RL',avg[1],None)]:
             x=np.array([v[field] for v in individual])
             q[field+'_sd']=x.std(ddof=1) if len(x)>1 else ''
@@ -223,7 +235,7 @@ def final():
     assert min(room())>=0 and done['hours']+39.777550351685946<60
     assert min(receipts[k]['start'] for k in done['test_jobs'])>=max(
         v['end'] for v in receipts.values() if v['category']=='train')
-    teachers=[];pairs=[];students=[];effects=[];evidence=[]
+    teachers=[];pairs=[];students=[];effects=[];evidence=[];breakdown=[]
     for task in TASKS:
         a,b,ids,n,data=panel(task,'test')
         teachers.extend(a);pairs.extend(b)
@@ -234,12 +246,26 @@ def final():
                 evaluation=str(src.relative_to(ROOT))))
         x,sc,index=student_rows(task,ids,n,lock)
         students.extend(x);evidence.extend(index)
-        effects+=contrasts(task,sc,n,data)
+        effects+=contrasts(task,sc,n,data,breakdown)
     assert len(students)==24+len(lock['selection'])
+    # A separate post-lock diagnostic: never used for training or selection.
+    replay=load(OUT/'prefix_audit.json')
+    assert [r['task'] for r in replay]==list(TASKS)
+    digests={r['run']:r['generation_sha256'] for r in evidence}
+    for r in replay:
+        for v in VARIANTS:
+            assert r['generation_sha256'][v]==digests["teacher_"+r['task']+"_"+v]
+            q=r['variants'][v]
+            assert q['exact_prefix']==r['docs']==128
+            if v in ('row','bias'):
+                check(q['own'],next(x['rougeL'] for x in teachers
+                      if (x['task'],x['variant'])==(r['task'],v)),1e-12)
+    freeze(RES/'prefix_audit.json',replay)
     publish(RES/'teacher_test.csv',teachers)
     publish(RES/'teacher_pairs.csv',pairs)
     publish(RES/'students.csv',students)
     publish(RES/'paired.csv',effects)
+    publish(RES/'component_intervals.csv',breakdown)
     publish(RES/'evidence.csv',evidence)
     publish(RES/'budget.csv',[dict(job=k,category=v['category'],gpu=v['gpu'],status=v['status'],
             start=v['start'],end=v['end'],charge_h=v['charge']/3600,code=v['returncode'])

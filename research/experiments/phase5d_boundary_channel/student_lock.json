@@ -1,0 +1,298 @@
+{
+  "teacher_gate_sha256": "2f499bf1f28a81bae3b94a9498c8cb36908208c995d1fcef31530d6f8d6db238",
+  "selection": {
+    "fixed_samsum_kd_42": {
+      "chosen": {
+        "step": 685,
+        "targets": 144000,
+        "dev_nll": 1.3150365734389065
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3921936213935948
+        },
+        {
+          "step": 343,
+          "targets": 72114,
+          "dev_nll": 1.3351952022013938
+        },
+        {
+          "step": 685,
+          "targets": 144000,
+          "dev_nll": 1.3150365734389065
+        }
+      ],
+      "summary_sha256": "dd36f348e97bd3bfc20f1cc0353d5685e62862272c5cbc8df287cda7eaadd882"
+    },
+    "fixed_samsum_gate_42": {
+      "chosen": {
+        "step": 685,
+        "targets": 144000,
+        "dev_nll": 1.3117941965916229
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3921936213935948
+        },
+        {
+          "step": 343,
+          "targets": 72114,
+          "dev_nll": 1.3305232488325038
+        },
+        {
+          "step": 685,
+          "targets": 144000,
+          "dev_nll": 1.3117941965916229
+        }
+      ],
+      "summary_sha256": "1349f5c7ad596db6d66ac6c4a91efa17acdd35d5deb97199730dd6d12b3de751"
+    },
+    "fixed_samsum_current_42": {
+      "chosen": {
+        "step": 685,
+        "targets": 144000,
+        "dev_nll": 1.310898344612158
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3921936213935948
+        },
+        {
+          "step": 343,
+          "targets": 72114,
+          "dev_nll": 1.329288166529165
+        },
+        {
+          "step": 685,
+          "targets": 144000,
+          "dev_nll": 1.310898344612158
+        }
+      ],
+      "summary_sha256": "a18a78fd1f410aa14c66bd2d05fee73ff0a2bd2a8152e7303046b6ff1cf24150"
+    },
+    "fixed_samsum_kd_123": {
+      "chosen": {
+        "step": 695,
+        "targets": 144000,
+        "dev_nll": 1.3152292888100157
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3975409415662687
+        },
+        {
+          "step": 346,
+          "targets": 72032,
+          "dev_nll": 1.3352370990228772
+        },
+        {
+          "step": 695,
+          "targets": 144000,
+          "dev_nll": 1.3152292888100157
+        }
+      ],
+      "summary_sha256": "07f52b39b940056fe981f821a3fb3188d5216996e43dd4386f38aaece0051273"
+    },
+    "fixed_samsum_gate_123": {
+      "chosen": {
+        "step": 695,
+        "targets": 144000,
+        "dev_nll": 1.3123001406361905
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3975409415662687
+        },
+        {
+          "step": 346,
+          "targets": 72032,
+          "dev_nll": 1.3317181936784561
+        },
+        {
+          "step": 695,
+          "targets": 144000,
+          "dev_nll": 1.3123001406361905
+        }
+      ],
+      "summary_sha256": "bf7c502b39ba185c5ed302baf54661b85b3295dfa367189e758b4c683dc4f7c5"
+    },
+    "fixed_samsum_current_123": {
+      "chosen": {
+        "step": 695,
+        "targets": 144000,
+        "dev_nll": 1.31034521722894
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3975409415662687
+        },
+        {
+          "step": 346,
+          "targets": 72032,
+          "dev_nll": 1.3286755404126798
+        },
+        {
+          "step": 695,
+          "targets": 144000,
+          "dev_nll": 1.31034521722894
+        }
+      ],
+      "summary_sha256": "bb2ebccdf7df453b2875a6c430aa5569e96b14948fced87160b13b5be1d1a608"
+    },
+    "fixed_samsum_kd_456": {
+      "chosen": {
+        "step": 692,
+        "targets": 144000,
+        "dev_nll": 1.314480778408329
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3946884672959692
+        },
+        {
+          "step": 345,
+          "targets": 72241,
+          "dev_nll": 1.3369430547447103
+        },
+        {
+          "step": 692,
+          "targets": 144000,
+          "dev_nll": 1.314480778408329
+        }
+      ],
+      "summary_sha256": "d86c9195585b449f74201a9bd7d8f7dcbae0b07018a39e6ca5b7907be41ecb75"
+    },
+    "fixed_samsum_gate_456": {
+      "chosen": {
+        "step": 692,
+        "targets": 144000,
+        "dev_nll": 1.3124233822147668
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3946884672959692
+        },
+        {
+          "step": 345,
+          "targets": 72241,
+          "dev_nll": 1.3334340495372123
+        },
+        {
+          "step": 692,
+          "targets": 144000,
+          "dev_nll": 1.3124233822147668
+        }
+      ],
+      "summary_sha256": "075ca0fda45b2953ca651a7be086ce26ceb60a49507ffff5291be55380841c37"
+    },
+    "fixed_samsum_current_456": {
+      "chosen": {
+        "step": 692,
+        "targets": 144000,
+        "dev_nll": 1.3091024839710326
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 1.3946884672959692
+        },
+        {
+          "step": 345,
+          "targets": 72241,
+          "dev_nll": 1.3320098635527495
+        },
+        {
+          "step": 692,
+          "targets": 144000,
+          "dev_nll": 1.3091024839710326
+        }
+      ],
+      "summary_sha256": "807b07ecc884e3e4a381af2bdf24bf3c2a5e1cb94afd43189e2eb10b976521a3"
+    },
+    "fixed_smol_gate_42": {
+      "chosen": {
+        "step": 2942,
+        "targets": 1000000,
+        "dev_nll": 0.5393311245536064
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 0.6007644080648038
+        },
+        {
+          "step": 1479,
+          "targets": 500228,
+          "dev_nll": 0.5594918782475743
+        },
+        {
+          "step": 2942,
+          "targets": 1000000,
+          "dev_nll": 0.5393311245536064
+        }
+      ],
+      "summary_sha256": "bb6e9868ba5b2eeb40a6525a8d793c7d3bb0f8ad30a736eeb0a71fa9b0c02923"
+    },
+    "fixed_smol_current_42": {
+      "chosen": {
+        "step": 2942,
+        "targets": 1000000,
+        "dev_nll": 0.5376153868482164
+      },
+      "schedule": [
+        {
+          "step": 0,
+          "targets": 0,
+          "dev_nll": 0.6007644080648038
+        },
+        {
+          "step": 1479,
+          "targets": 500228,
+          "dev_nll": 0.5565864070973601
+        },
+        {
+          "step": 2942,
+          "targets": 1000000,
+          "dev_nll": 0.5376153868482164
+        }
+      ],
+      "summary_sha256": "06dc3a749716bb16c67c30683bfda8a839cd5fbde22d9c901c88036113deb9be"
+    }
+  },
+  "manifest_sha256": {
+    "samsum": "e8d7b3ba3326fca90028ece47d96af86c6f3023d2018762c0908d043cc898a44",
+    "smol": "ac18ba8c1af1a6db08059e9214215d65c591d0f8109ae6e8d594e940fed99d3d"
+  },
+  "checkpoints": {
+    "fixed_samsum_kd_42/best.pt": "35b14420d1c90a464998d67aa457909c1e35801ae8e845dd98ed23bd2ab216a1",
+    "fixed_samsum_gate_42/best.pt": "27cf1ae4a54048a9fdaafbc92f270fbc2a7429298efd6c160554744281f513a8",
+    "fixed_samsum_current_42/best.pt": "36a44889931e5f14a19f5b0121de160c901d56d627c336890c52b4dbc2bbb6fe",
+    "fixed_samsum_kd_123/best.pt": "19a86631de8a957589976d5763a4d1d1851f7913dba99387ffd1ecffdf65aee9",
+    "fixed_samsum_gate_123/best.pt": "9a397b14a7a06e345441f3564b3c118778ccbae2705131fcbabb38fdef939e9d",
+    "fixed_samsum_current_123/best.pt": "56612d5f2304893e130a233e4fc169a7d6addae3191c515fb851df72a659c05a",
+    "fixed_samsum_kd_456/best.pt": "726a4e87da60205102b7c021d8b3d02ce8a13dabcccd1bb62ca3d3d0cc9260b6",
+    "fixed_samsum_gate_456/best.pt": "0ab05294fce8fa16a9b473f4e3ea602302d08113ab313bc15346088c84d76cd1",
+    "fixed_samsum_current_456/best.pt": "a403f43f6f20804ec4d81e0e9f16c3564f3d30af59263b59c76243c798fb3703",
+    "fixed_smol_gate_42/best.pt": "1590a63de9fbb7547b3d2d1d9f30727b1afb12525057995ff7989afa57ea60df",
+    "fixed_smol_current_42/best.pt": "01f3bbbba3aa9d8dbffb546c6646b8373fd55ca923ed955b203fba2f3a75747e"
+  },
+  "parent_sha256": "78f5812513ea3254489c85008c0d75922fa6f285f5dadc09db80a7e69c64cb87"
+}

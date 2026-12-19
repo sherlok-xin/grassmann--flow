@@ -1,0 +1,26 @@
+The additional study used 13.62 GPU hours, including 9.79 for calibration, checks and training. The rest covers evaluation and rescoring. The two teacher calibration jobs, including their development checks, together cost 0.149 GPU hours. All 12,100 updates in the 11 new student runs were finite and clipped. Every run selected its terminal checkpoint.
+
+\section{Paired Uncertainty on Test}
+The intervals below condition on the selected models. We resample documents, not tokens. For student comparisons we average within document across the three paired starts before resampling. For teacher comparisons we score all references for NLL but use the same 128 prompts per task for generation. Each interval is marginal; it does not account for a search across endpoints.
+\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\caption{Teacher comparisons. Positive values favor Row. Its gain over Bias in NLL is small but consistent across resampled documents. Neither task shows a clear ROUGE-L advantage over Bias.}\label{tab:teacherci}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Task & Compare to & NLL gain & 95\% interval & $\Delta$R-L & 95\% interval \\
+\midrule
+Smol & Original & $+0.17848$ & $[+0.1749,+0.1819]$ & $+0.05601$ & $[+0.0377,+0.0764]$ \\
+ & Bias & $+0.00166$ & $[+0.0014,+0.0019]$ & $-0.00005$ & $[-0.0001,+0.0000]$ \\
+SAMSum & Original & $+0.28981$ & $[+0.2795,+0.3015]$ & $+0.22474$ & $[+0.1912,+0.2581]$ \\
+ & Bias & $+0.00409$ & $[+0.0032,+0.0050]$ & $+0.00501$ & $[-0.0034,+0.0156]$ \\
+\bottomrule\end{tabular}
+\end{table}
+\begin{table}[!htbp]\centering\scriptsize\setlength{\tabcolsep}{2pt}
+\caption{SAMSum student NLL contrasts. SD measures variation across paired starts. The interval is for the mean difference over resampled dialogues.}\label{tab:studentci}
+\begin{tabular}{@{}llrrrrr@{}}\toprule
+Contrast & Teacher & 42 & 123 & 456 & SD & 95\% interval \\
+\midrule
+CE $-$ KD & Original & $-0.00163$ & $-0.00169$ & $-0.00284$ & 0.00068 & $[-0.0029,-0.0011]$ \\
+ & Row & $+0.00550$ & $+0.00557$ & $+0.00446$ & 0.00062 & $[+0.0044,+0.0061]$ \\
+Gate $-$ Current & Original & $-0.00152$ & $-0.00087$ & $-0.00141$ & 0.00035 & $[-0.0020,-0.0005]$ \\
+ & Row & $+0.00067$ & $+0.00202$ & $+0.00170$ & 0.00071 & $[+0.0008,+0.0021]$ \\
+\bottomrule\end{tabular}
+\end{table}

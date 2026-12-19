@@ -54,6 +54,23 @@ parent resamples. Student adaptation seeds are not independent teachers.
 
 ## Verification and publication
 
+The locked analysis uses the archived evidence index to check generations.
+After the first locked analysis, the following optional CPU-only check
+was added for interpretation. Run it in the same private environment
+to regenerate outputs/phase5d/prefix_audit.json if it is missing:
+
+    ./agent-tools/exec_grassmann.sh 'env CUDA_VISIBLE_DEVICES= OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 PYTHONPATH=/workspace/grassmannflows/grassmann-flows/outputs/phase5/python_deps python -B -u grassmann-flows/research/experiments/phase5d_boundary_channel/scripts/prefix_audit.py --full'
+
+No model is loaded. A two-document smoke precedes verification of all
+stored predictions, IDs and ROUGE-L. For each task and fit the diagonal
+uses each original sequence with its own fitted length. Each of the 127
+nonidentity cyclic shifts uses another document's length. Stop at the end
+of the original sequence when the assigned length exceeds it. In a
+bootstrap sample of 128 slots, recompute both roles and exclude only each
+slot's self-pair; the 16,256 pairs are not independent observations.
+The final build verifies the eight generation digests before using this
+post hoc result and checks both component sums against archived totals.
+
 The following are workstation commands. The identity test uses development
 arrays only and writes to an isolated temporary directory, never to a result
 table. A development PDF is explicitly labeled and cannot overwrite the
@@ -62,7 +79,6 @@ paired document order, hashes, loss sums and estimator signs, then compiles
 and renders every page. It does not train.
 
     python3 -B research/experiments/phase5d_boundary_channel/scripts/test_closeout.py --offline
-    python3 -B research/experiments/phase5d_boundary_channel/scripts/build.py --development
     python3 -B research/experiments/phase5d_boundary_channel/scripts/build.py
 
 For a compact checkout the committed TeX tables suffice. Keep both
@@ -78,3 +94,11 @@ a 25-hour maximum; the one-shot local closeout has a 24-hour window. It
 refuses changed branch state, a changed parent, non-empty staging area or
 unrecognized target files. Only the specified local research branch and
 a fixed artifact allowlist are eligible. No force push or venue submission.
+
+Completion: the first automated closeout exited on an overfull line before
+commit. The original closeout.log is preserved. The final build was run
+manually with corrected tables and the extra CPU diagnostics. Use the Git
+commit and remote branch tip, not the automatic published.json marker, as
+the publication record. The 15 pages were rendered and visually checked,
+including the two appendix interval tables. A second build from the compact
+sources does not require the private evaluation files.

@@ -1,6 +1,6 @@
 \section{Which Supervision Reaches the Student?}
 \subsection{Two ways to handle a less confident teacher}
-Let $t$ and $s$ denote teacher and student distributions at temperature one. Here $y$ is the actual target, not a fixed end ID. Ordinary KD adds $\lambda\KL(t\Vert s)$ to CE~\cite{hinton}. For $a=s_y$, $b=t_y$, and $I=\mathbf{1}[b\ge a]$, Gate adds $\lambda I\KL(t\Vert s)$ instead. The denominator is the number of all response targets, not the number accepted. Current constructs a detached target
+Let $t$ and $s$ denote teacher and student distributions at temperature one. Here $y$ is the actual target, not a fixed end ID. Ordinary KD uses $\lambda=0.25$ and both selective rules use $\lambda=1$. Ordinary KD adds $\lambda\KL(t\Vert s)$ to CE~\cite{hinton}. For $a=s_y$, $b=t_y$, and $I=\mathbf{1}[b\ge a]$, Gate adds $\lambda I\KL(t\Vert s)$ instead. The denominator is the number of all response targets, not the number accepted. Current constructs a detached target
 \begin{equation}
  q_y=u=\max(b,\sg(a)), \qquad
  q_v=(1-u)t_v/(1-b)\quad (v\ne y)

@@ -1,9 +1,9 @@
 # Boundary-channel revision
 
-The first page identifies the development-only edition. The final edition
-includes the downstream intervention tables only after all test receipts and
-their provenance checks. The student results included in both editions
-come from the archived original comparison.
+This is the complete locked-test edition. It includes the prespecified
+student comparisons, teacher controls and a post hoc replay of saved
+prefixes. Only the original student comparison and supporting controls
+are taken from the archived paper. No test metric selected a checkpoint.
 
 From this directory, the compact checkout builds with TeX Live and latexmk:
 

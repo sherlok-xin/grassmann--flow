@@ -1,17 +1,17 @@
 {
-  "stage": "development analysis plus original student results",
+  "stage": "locked tests",
   "pages": [
     {
       "page": 1,
-      "chars": 2366
+      "chars": 2420
     },
     {
       "page": 2,
-      "chars": 2079
+      "chars": 2075
     },
     {
       "page": 3,
-      "chars": 2551
+      "chars": 2652
     },
     {
       "page": 4,
@@ -19,39 +19,51 @@
     },
     {
       "page": 5,
-      "chars": 2481
+      "chars": 2430
     },
     {
       "page": 6,
-      "chars": 2830
+      "chars": 2769
     },
     {
       "page": 7,
-      "chars": 2405
+      "chars": 2633
     },
     {
       "page": 8,
-      "chars": 2820
+      "chars": 2565
     },
     {
       "page": 9,
-      "chars": 2983
+      "chars": 2253
     },
     {
       "page": 10,
-      "chars": 2436
+      "chars": 2634
     },
     {
       "page": 11,
-      "chars": 1968
+      "chars": 2953
     },
     {
       "page": 12,
-      "chars": 614
+      "chars": 3175
+    },
+    {
+      "page": 13,
+      "chars": 2335
+    },
+    {
+      "page": 14,
+      "chars": 2200
+    },
+    {
+      "page": 15,
+      "chars": 1608
     }
   ],
-  "sha256": "56da5cd082e17972219c0e36ce83f0ac508a3ae7bb5c6663f5b1922a454e520b",
-  "underfull": 1,
+  "sha256": "cba33e40dae4e5c0456d6e300f77534fda51a876464485e8e5ade8adfbf0a483",
+  "underfull": 0,
   "references": 13,
   "inspection": "Rendered all pages. Automated text bounds, references, and log checks; not a human sign-off."
 }

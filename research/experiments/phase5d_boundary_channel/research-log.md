@@ -16,3 +16,11 @@ finite with clipping on every step. Launch order: SAMSum first, optional
 single Smol pair if admitted, then freeze all student hashes and evaluate.
 No use of new test scores to gate any follow-up. Check outputs/phase5d
 receipts, not this launch note, for completion.
+
+2026-12-19: All nine SAMSum and both Smol runs were admitted and completed,
+then 19 locked evaluation jobs. The initial automatic closeout failed on
+a typesetting overflow, not training or test. Retained the receipt and
+used a local build and a path-restricted commit instead. The six
+preexisting score/receipt CSVs were byte-identical after reanalysis.
+A post hoc CPU replay of stored prefixes and component-wise intervals
+adds interpretation only. No further model evaluations or selection.
