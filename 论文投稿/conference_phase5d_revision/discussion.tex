@@ -1,0 +1,16 @@
+\section{An Audit Before Choosing a Distillation Loss}
+\paragraph{Start with the labels and the decoder.}
+Check the final unmasked label, the native ID and the decoder stop set after formatting. Inspect the effective head after loading adapters. Look for equal rows, output biases, smaller IDs and token-specific decoding rules. A correct decoder alone cannot make the label reachable.
+
+\paragraph{Keep the full score and explain its components.}
+Report the share of final targets and verify both identities on the same references. A change in $L_{\mathrm{nonfinal}}$ at fixed $L_{-e}$ reflects competition with $e$. A floor below the comparator is inconclusive. Before interpreting overlap, compare lengths, cap hits and prefixes on matched prompts. Check students separately.
+
+The accompanying audit checks row identities in the archived scan, loss accounting and paired contrasts. It can also verify saved token prefixes. The supplement reports individual scores, historical baselines, screens and costs.
+
+\section{Limitations}
+Both English tasks use the same model family. Differences in teacher exposure and student training budgets prevent us from attributing the different rankings to human versus synthetic references. Only one teacher per task received the intervention. We designed the comparison after inspecting the original tests, and the length replay was exploratory.
+
+The follow-up cost \AddedHours{} GPU hours including evaluation. All 12,100 updates in the 11 new runs were finite. Every update triggered clipping at one, hence \texttt{CLIP\_SATURATION\_WARNING}. We did not vary clipping; equal thresholds need not yield equal rescaling. We did not distill Bias. Its similar teacher scores leave open whether a scalar would also reverse the downstream contrasts. Neither swapping logits nor fitting an offset tests training with native end labels or unfreezing the teacher head. We therefore cannot recommend Row over those alternatives. The teacher panels are small, and overlap does not measure fidelity or human preference.
+
+\section{Conclusion}
+On SAMSum, varying one teacher logit reversed both the sign of KD transfer and the ranking of two selective rules in every paired run. The teacher gained overlap by stopping earlier. Students showed no consistent gain. Before attributing negative transfer to a distillation objective, check whether the teacher can represent the label on which the comparison turns.

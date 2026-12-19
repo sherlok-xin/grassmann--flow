@@ -1,0 +1,90 @@
+\section{The Teacher Ranking Depends on One Output}
+\label{sec:teacher}
+\begin{table}[!b]
+\caption{Development NLL in nats per target. CE averages three student starts. Floor uses the original teacher conditional loss in Eq.~\eqref{eq:floor}; $e$ (\%) gives the final-target share.}
+\label{tab:dev}
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\input{tables/development}
+\end{table}
+
+\paragraph{How far does the bound go?}
+On Smol the floor in Eq.~\eqref{eq:floor} exceeds the mean CE score (Table~\ref{tab:dev}). Even perfect avoidance of $e$ at earlier positions would not suffice at this conditional loss. On SAMSum the original teacher also loses to CE, but the floor lies below CE. Identical rows alone do not force that ranking.
+
+Row passes both criteria. Development NLL falls by \SmDevGain{} on Smol and \SaDevGain{} on SAMSum. Gold-end top-1 accuracy rises from zero to \SmTop\% and \SaTop\%, respectively.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2_teacher_effects.pdf}
+\caption{Teacher test NLL on all references (a,b) and greedy generation on 128 matched prompts per task (c,d). Dashed lines give mean CE-student NLL. Segments connect variants of one teacher, not fitted trends. The lower panels plot ROUGE-L multiplied by 100. Bias and Row almost coincide. After removing the stop ID, every Row output is a prefix of the original output.}
+\label{fig:teacher_effects}
+\end{figure}
+
+\paragraph{What changes on test?}
+Figure~\ref{fig:teacher_effects} shows that Row moves each teacher from above to below the mean CE-student NLL. On Smol the change is from \SmOrig{} to \SmRow{} against CE at \SmCe{}; on SAMSum it is from \SaOrig{} to \SaRow{} against \SaCe{}. Yet the original teacher already scores better at non-final positions: \SmOrigNon{} versus \SmCeNon{} and \SaOrigNon{} versus \SaCeNon{}, respectively. Row actually raises those teacher losses to \SmRowNon{} and \SaRowNon{}. The lower full NLL comes from allocating probability to $e$ more accurately, with no improvement in $L_{-e}$.
+
+\paragraph{How much does a constant offset recover?}
+The one-parameter Bias recovers \SmRecovery\% and \SaRecovery\% of the respective development reductions from Row. It achieves higher top-1 accuracy at reference ends (\SmBiasTop\% and \SaBiasTop\%). These rates measure prediction at gold endings, not stopping in free generation. Row assigns less probability to $e$ at earlier positions and improves test NLL over Bias by \SmGap{} and \SaGap{}. Neither task shows a clear ROUGE-L advantage for Row over Bias: both paired intervals include zero. Only Row was tested downstream, so the need for 2,049 parameters remains open.
+
+\paragraph{Swap separates label loss from decoding.}
+Swap makes the labeled loss worse on both tasks but leaves every decoded text unchanged. On Smol, the original teacher reaches the cap on \SmOrigCap{} of 128 prompts and stops twice with the native ID. Swap replaces those two stops with $e$ at exactly the same positions. A decoder that accepts both IDs can therefore behave identically under two very different reference scores.
+
+\paragraph{What accounts for the rise in teacher ROUGE-L?}
+On SAMSum the mean rises from \SaOrigRL{} to \SaRowRL{} as mean length drops from \SaOrigLen{} to \SaRowLen{} tokens. The original teacher hits the cap on all 128 prompts in this panel; Row never does. We compared generated token IDs after stripping the stop. All \SaShort{} SAMSum outputs and \SmShort{} of 128 Smol outputs are strictly shorter prefixes; the remaining Smol output is unchanged. Row produces no new summary text on these panels.
+
+In a post hoc check we truncated each original SAMSum output at the lengths selected by Row for each of the other 127 dialogues. Mean ROUGE-L was \SaOther{}, below \SaRowRL{} with the matching length. The paired 95\% interval for the advantage of the matching length is $\SaOtherCI$, resampling each dialogue both as a source of text and as a source of lengths. Mean recall nevertheless falls from \SaOrigRecall{} to \SaRowRecall{} under Row. This comparison does not establish that the retained text is more faithful.
+
+\begin{figure}[!b]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3_loss_accounting.pdf}
+\caption{Student test loss with the original teachers. Positive values favor KD over CE. Both position groups use the total target count, including final markers. The middle bar subtracts the end penalty from the non-final gain. Means over three starts account for evaluation losses, not causal effects of training positions.}
+\label{fig:loss_accounting}
+\end{figure}
+
+\section{Two Downstream Comparisons Reverse on SAMSum}
+\label{sec:students}
+\subsection{Why ordinary KD initially loses to CE}
+Define the KD gain as $L_{\mathrm{CE}}-L_{\mathrm{KD}}$, so positive values favor KD. With the original teacher, all six task--seed pairs have a negative full gain. In every pair KD nevertheless lowers both $L_{\mathrm{nonfinal}}$ and $L_{-e}$. The two observations are compatible: the single prediction of $e$ costs more than the saving on all preceding targets combined (Fig.~\ref{fig:loss_accounting}). Dropping the final position would reverse the conclusion by changing what counts as a correct response.
+
+\subsection{What changes when only the teacher output changes?}
+For each start, we reuse the same CE reference for ordinary KD. Our second contrast, $L_{\mathrm{Gate}}-L_{\mathrm{Current}}$, favors retaining the alternatives when positive. Both contrasts reverse in all three SAMSum pairs (Fig.~\ref{fig:paired_reversals}).
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4_paired_reversals.pdf}
+\caption{SAMSum test NLL. Lines pair student starts; horizontal offsets separate seeds. Dark marks give means. Positive values favor KD in (a) and Current in (b). The panels use different vertical scales and fixed coefficients within each contrast. Student ROUGE-L does not improve consistently.}
+\label{fig:paired_reversals}
+\end{figure}
+
+\begin{table}[!htb]
+\caption{SAMSum paired test contrasts in $10^{-3}$ nats per target. Parentheses give sample SD across three paired starts. Shift is the Row contrast minus the original contrast within each start. Intervals resample dialogues for the shift at fixed checkpoints.}
+\label{tab:contrasts}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\input{tables/contrasts}
+\end{table}
+
+\paragraph{Ordinary transfer.}
+The mean gain changes from $\KdBefore$ to $\KdAfter$ nats per target (Table~\ref{tab:contrasts}). In units of $10^{-3}$ nats per target, the non-final contribution is now $\RowKdEarly$ and the end contribution is $\RowKdEnd$. Both favor KD. Relative to its original counterpart, the Row-trained KD student actually gives up some of the earlier gain ($\KDEarly$). The improvement at the last target ($\KDEnd$) more than compensates.
+
+\paragraph{Ranking selective supervision.}
+Gate initially wins by full NLL even though Current has lower loss at earlier positions on average. With Row, Current wins on both position groups. The mean Gate minus Current contrast changes from $\SelBefore$ to $\SelAfter$ nats per target. In the units of Table~\ref{tab:contrasts}, the shift divides into $\ShiftEarly$ from earlier positions and $\ShiftEnd$ from endings. The binary decomposition instead gives $\ShiftBinary$ from $H_e$ and $\ShiftCond$ from the weighted conditional loss. Most of the shift lies at the final position in one accounting and in the conditional term in the other. The distinction arises because $H_e$ also charges the student for assigning mass to $e$ too early.
+
+\paragraph{Changes beyond the marker.}
+In all nine SAMSum method--seed pairs, switching to Row lowers full student NLL but raises non-final NLL. Yet the weighted conditional contribution to the gain is $\KDCond$ for KD, $\CurrentCond$ for Current and only $\GateCond$ for Gate, again in $10^{-3}$ nats per target. Retraining can change the relative probabilities of other tokens even though the teacher preserves them at every fixed prefix. Neither decomposition identifies which training examples or positions produced the shift.
+
+Ordinary KD gains the most from switching teachers on SAMSum, but Current has the lowest final NLL (Table~\ref{tab:generation}). As the KD coefficient is one quarter of the selective coefficients, the difference in gains does not isolate the loss family.
+
+\subsection{Do students generate better summaries?}
+The gains in student likelihood do not translate into consistent improvements in ROUGE-L. All three SAMSum means fall after changing teachers, and all three intervals cross zero (Table~\ref{tab:generation}). This is not an equivalence test.
+\begin{table}[!ht]
+\caption{Student test results with Row. Gain is original minus Row NLL (nats per target) for the same objective. R-L is ROUGE-L on 0--1; $\Delta$R-L is Row minus original with a paired 95\% document interval. Length excludes the stop. SAMSum averages three starts (801 prompts each); Smol uses seed 42 only (512 prompts).}
+\label{tab:generation}
+\centering\small
+\setlength{\tabcolsep}{2pt}
+\input{tables/generation}
+\end{table}
+
+Students rarely faced the same length constraint as the original teacher. The KD students hit the cap \OldHits{} times across \OldOutputs{} dialogue--seed combinations with the original teacher and \NewHits{} times with Row. These are repeated predictions on 801 dialogues, not independent documents.
+
+The Smol sensitivity check provides a counterexample to a general ranking reversal. At the same seed, Gate minus Current changes from $\CheckStart$ to $\CheckEnd$ nats per target. Current retains its lead on NLL but its ROUGE-L falls, with the paired document interval below zero. There is no corresponding Row result for ordinary KD on Smol.

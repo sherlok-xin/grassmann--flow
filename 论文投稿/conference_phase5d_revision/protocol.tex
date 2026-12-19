@@ -1,0 +1,50 @@
+\section{Controlled Teacher Intervention and Student Training}
+\subsection{Changing one logit at every prefix}
+We hold the teacher parameters fixed, including the input embedding of $e$. Write $z$ for the original logits and $m=z_e-\log\sum_{v\ne e}\exp z_v$. Adding $\delta(h)$ to $z_e$ changes $p(e)$ to $\sigma(m+\delta(h))$. For $v\ne e$ we have
+\begin{equation}
+ p'_{-e}(v)=\frac{\exp z_v}{\sum_{j\ne e}\exp z_j}=p_{-e}(v).
+ \label{eq:invariance}
+\end{equation}
+On the same reference prefixes, the full change in teacher NLL therefore equals the change in $H_e$. This holds for any offset, even one that makes NLL worse. It does not hold in general for predictions at different generated prefixes.
+
+Bias adds a constant $b$. We fit it by bisection so that the sum of marker probabilities equals the count of final labels on the calibration set. Row adds a linear function of the last hidden state:
+\begin{equation}
+ \delta(h)=b+w^\top h/R,\qquad
+ \min_{b,w}\ H_{e,\mathrm{train}}(b,w)+\tfrac{10^{-5}}{2}\|w\|_2^2 .
+ \label{eq:row}
+\end{equation}
+Here $R$ is the root mean square of the hidden-state norms across calibration targets. We initialize the intercept at the Bias solution and the 2,048 weights at zero. We use FP32 and L-BFGS with a strong Wolfe line search for at most 100 iterations. Neither intervention updates the backbone.
+
+Swap, a logit-permutation control, exchanges $z_e$ and $z_{151643}$. It preserves their combined probability but can change $p_{-e}$. This tests the mass already assigned to the other stop at gold endings, not the effect of native-EOS retraining.
+
+\subsection{Paired distillation objectives}
+At a gold prefix, let $t$ and $s$ denote the teacher and student distributions at temperature one. The observed target $y$ can be any response token. Each objective adds a term to $-\log s_y$ and averages over all response targets, including those where a gate is closed. Ordinary KD adds $\lambda\KL(t\Vert s)$. Gate adds the same term only when $t_y\geq s_y$. Current instead adds $\lambda\KL(q\Vert s)$ with the detached target
+\begin{equation}
+ q_y=u=\max(t_y,\sg(s_y)),\qquad
+ q_v=(1-u)\frac{t_v}{1-t_y}\quad(v\ne y),
+ \label{eq:current}
+\end{equation}
+where $\sg$ stops gradients. Both selective rules reuse the student forward pass.
+
+When $s_y>t_y$, Gate discards the whole teacher term. Current matches the student on $y$ but retains $(1-u)\KL(t_{-y}\Vert s_{-y})$ before scaling, where the subscripts now exclude the observed label. This follows by factoring the KL as in Eq.~\eqref{eq:binary}. At a common state, both rules give zero extra derivative on the target logit in this case, but generally different derivatives elsewhere. This local property does not protect the next prediction.
+
+When $y\ne e$, changing $z_e$ can flip the gate by changing $t_y$ through normalization. The marker is also an alternative to $y$. Thus Eq.~\eqref{eq:invariance} permits different updates throughout the summary. When $s_e>t_e$ at a gold end, only the ordinary KD term directly pushes down its logit. We predicted a larger benefit from changing teachers for ordinary KD than for the selective rules.
+
+\subsection{Data, adaptation and selection}
+Smol denotes the no-thinking Smol-summarize subset of SmolTalk2 with synthetic English references~\cite{smoltalk}. Filtering and deduplication retain 66,946 of 96,061 examples. We group near-duplicates using MinHash over five-word shingles and a Jaccard threshold of 0.8. A hash split yields 13,508 preparation, 43,286 continuation, 3,449 unused control, 3,381 development and 3,322 test examples.
+
+SAMSum provides human-written summaries of dialogues~\cite{samsum}. We preserve the official splits, remove empty and overlength examples and require at least four response targets. Repeated normalized dialogues go to the highest-priority split (test, then development, then train). We retain 13,925 training dialogues, 797 development dialogues and 801 test dialogues. A hash assigns 3,462 training examples to preparation and the rest to continuation. On both tasks, prompts include system, user and assistant headers. We keep complete examples fitting 512 tokens, check tokenizer agreement and score only the response and its final marker.
+
+We train one Qwen3-1.7B-Base teacher per task with rank-16 LoRA on all four attention and three feed-forward projections (scaling parameter 32, zero dropout, peak rate $2\times10^{-4}$). The Smol teacher sees 1,150,454 preparation targets. The SAMSum teacher sees all 364,161 training targets once, including the student continuation data. We retain the lowest development NLL checkpoint. Both interventions use the first 2,048 preparation examples per task (\SmFit{} and \SaFit{} targets, respectively) already available to the adapters.
+
+Student seeds 42, 123 and 456 vary adaptation order from the same Qwen3-0.6B-Base weights. We update all parameters with CE at peak rate $2\times10^{-5}$ for 500,000 Smol or 60,000 SAMSum targets. From each terminal start $S_0$ we reset AdamW~\cite{adamw} and reuse the batch order, target masks and budget across objectives and teachers. Each continuation uses one million Smol or 144,000 SAMSum targets, masking any excess in the last batch. The peak rate is $5\times10^{-6}$, with 5\% linear warm-up, cosine decay, betas $(0.9,0.999)$, $\epsilon=10^{-8}$, weight decay 0.01 and global norm clipping at one. We accumulate up to eight examples one at a time with FP32 student weights and BF16 autocast.
+
+We use $\lambda=0.25$ for KD and $\lambda=1$ for Gate and Current. Each continuation selects the earliest minimum development NLL among $S_0$, the first step reaching half the budget and the final step. Generation scores never enter selection.
+
+\paragraph{Order of decisions.}
+We knew the original test results and SAMSum stopping failure before designing this follow-up. Before fitting the offsets we fixed the contrasts and made only Row eligible for downstream training, requiring a development NLL reduction of at least 0.02 and strict top-1 accuracy of at least 50\% at gold endings. We locked all new checkpoint choices before their test evaluation. The primary contrast was the change in the Gate minus Current gap on SAMSum. We also tested ordinary KD against CE there. On Smol we tested only Gate and Current with Row at seed 42.
+
+\subsection{Scoring and uncertainty}
+Test NLL uses all 143,395 Smol and 20,696 SAMSum response targets. For generation we compare teachers on the first 128 prompts per task in fixed test order. Students use the first 512 Smol prompts and all 801 SAMSum prompts. Greedy decoding stops on either valid ID or at 128 new tokens. We exclude the stop from length and average document ROUGE-L F1 with Porter stemming~\cite{rouge} on a 0--1 scale.
+
+For each contrast we average paired effects across available seeds within document and resample the same document IDs for both sides (2,000 draws, seed 20261218). NLL divides resampled loss sums by resampled target counts. We report marginal 95\% percentile intervals conditional on the selected checkpoints. Sample standard deviations (SDs) instead describe variation across paired adaptation seeds. Neither procedure measures variation across teacher fits.

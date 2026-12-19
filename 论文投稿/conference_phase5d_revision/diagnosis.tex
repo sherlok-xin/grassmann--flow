@@ -1,0 +1,38 @@
+\section{What Does the End Marker Contribute?}
+\label{sec:audit}
+\subsection{A label is not the same as a stopping action}
+The decoder accepts either the designated marker $e=151645$ or the native end-of-text ID $151643$. Each reference ends with its only $e$. Predicting the native ID there can end a summary correctly but earns no probability credit for $e$.
+
+\begin{figure}[tb]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1_output_constraint.pdf}
+\caption{Frozen teacher head and diagnostic intervention. With first-index tie breaking and no ID-specific processing, the smaller matching ID rules out greedy selection of $e$. Bias and Row modify only the logit of $e$. The invariance in (c) applies to the teacher at a fixed prefix, not to a retrained student.}
+\label{fig:output_constraint}
+\end{figure}
+
+In a bias-free linear head, $K$ identical rows including that of $e$ give equal logits at every hidden state $h$. The softmax denominator contains at least $K$ copies of the numerator for $e$. If a copy has a smaller ID, first-index argmax cannot return $e$ even when the group wins. Sampling $e$ and stopping via other IDs remain possible.
+
+We compared the designated row with all 151,936 BF16 rows in each base. In the teacher, 94 match, including 151644 but excluding 151643 (Fig.~\ref{fig:output_constraint}). The same set was verified after loading each adapter. Equality across IDs differs from sharing input and output weights. The smaller base has 291 matches before full fine-tuning, which can separate them.
+
+\subsection{Two ways to account for the same loss}
+Let $N$ be the number of response targets in $D$ references, $\rho=D/N$, and $p_i$ the prediction at reference prefix $i$. We report the mean loss $L$ in nats per target. Splitting positions into the $N-D$ earlier targets and the $D$ final markers gives
+\begin{equation}
+ L=(1-\rho)L_{\mathrm{nonfinal}}+\rho L_{\mathrm{end}} .
+ \label{eq:pos}
+\end{equation}
+Each term before weighting is a mean over its own positions. In particular, a prediction at an earlier position still competes with $e$.
+
+Alternatively, let $a_i=p_i(e)$ and $p_{-e,i}(v)=p_i(v)/(1-a_i)$ for $v\ne e$. Let $H_e$ be the binary log loss of $a_i$ against $\mathbf{1}[y_i=e]$, averaged over all $N$ positions. Factoring each non-final probability into $(1-a_i)p_{-e,i}(y_i)$ gives
+\begin{equation}
+ L=H_e+(1-\rho)L_{-e},\qquad
+ L_{-e}=-\frac{1}{N-D}\sum_{i:y_i\ne e}\log p_{-e,i}(y_i).
+ \label{eq:binary}
+\end{equation}
+This conditioning excludes only $e$. The native stop remains among the alternatives. Increasing $a_i$ at non-final positions while preserving $p_{-e,i}$ increases $L_{\mathrm{nonfinal}}$ but leaves $L_{-e}$ unchanged.
+
+The equal rows give a simple diagnostic bound. Each final target costs at least $\log K$, and each non-final binary loss is nonnegative. Thus
+\begin{equation}
+ p_i(e)\leq 1/K,\qquad L\geq (1-\rho)L_{-e}+\rho\log K .
+ \label{eq:floor}
+\end{equation}
+The probability ceiling holds for every prefix. The numerical lower bound on full NLL depends on the measured conditional loss and the fraction of final targets.

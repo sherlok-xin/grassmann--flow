@@ -1,0 +1,48 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,microtype}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={When a Stop Token Reverses the Measured Effect of Knowledge Distillation},pdfauthor={Anonymous}}
+\DeclareMathOperator{\KL}{KL}
+\DeclareMathOperator{\sg}{sg}
+\input{tables/numbers}
+\begin{document}
+\title{When a Stop Token Reverses the Measured Effect of Knowledge Distillation}
+\titlerunning{Stop Tokens and the Measured Effect of Distillation}
+\author{Anonymous Authors}
+\authorrunning{Anonymous Authors}
+\institute{Anonymous affiliation}
+\maketitle
+
+\begin{abstract}
+Can an error on one label change which distillation objective we would choose? We study a known failure of adapter tuning: identical rows in a frozen output head prevent greedy selection of the designated end marker. We trace its consequences for knowledge distillation (KD) from Qwen3-1.7B to Qwen3-0.6B on SmolTalk2 and SAMSum. In all six paired runs, KD reduces loss at non-final positions relative to cross-entropy training, but the loss on one final target outweighs that gain. Changing only the teacher logit for the marker preserves the relative probabilities of all other tokens at each fixed prefix. Yet on SAMSum the mean KD gain changes from $\KdBefore$ to $\KdAfter$ nats per target, and two selective rules exchange rank. Both reversals hold for all three student starts. Teacher ROUGE-L rises as the teacher stops earlier without adding new text. Student ROUGE-L does not improve consistently.
+\keywords{Knowledge distillation \and Summarization \and Termination \and Model evaluation}
+\end{abstract}
+
+\section{Introduction}
+On all 801 test dialogues in our initial SAMSum study, a Qwen3-1.7B-Base teacher exhausted its 128-token generation budget. A smaller Qwen3-0.6B-Base student trained with cross-entropy (CE) achieved lower negative log-likelihood (NLL). Distilling the teacher into the student also raised NLL relative to continuing with CE. Should we conclude that this teacher offers little useful supervision?
+
+The two models saw the same labels but had different ways to learn them. Our template ended each response with \texttt{im\_end}, not the native \texttt{endoftext}. We trained the teacher with LoRA and froze its embeddings and output head. We updated all student parameters. This mismatch has a documented precedent. In 2024, a user of Qwen2.5-7B-Base reported that additional tokens including \texttt{im\_end} had identical rows in the frozen embeddings and output head, and that restoring the native end token restored stopping.\footnote{Report by hxs91, 8 November 2024, Qwen issue \#1064: \url{https://github.com/QwenLM/Qwen3/issues/1064}.}
+
+A selective distillation rule that rejects unreliable targets might appear especially helpful when the teacher cannot distinguish a required label. Deleting that label from evaluation would conceal a real error. Retraining with a different label would change the event being scored. We instead vary a single output logit while keeping the teacher backbone, prompts, labels and decoder fixed.
+
+On SAMSum, this intervention changes two decisions based on test NLL: whether to distill and which selective rule to prefer. The differences are small, but their signs change consistently. We identify the loss components behind these reversals and test whether the conclusions extend to generated summaries.
+
+\section{Related Work}
+\paragraph{Representing a stop token and learning to stop.}
+The Qwen2.5 report identified a specific interaction between a non-native marker, identical rows and frozen parameters. LoRA~\cite{lora} alone does not imply that constraint. We check it in Qwen3~\cite{qwen} and study the consequences for a separate student.
+
+Yang et al.~\cite{yangstop} show that a base student and a post-trained teacher can favor different termination IDs despite identical decoder stop sets. Pooling equivalent actions mitigates length inflation in on-policy distillation. He et al.~\cite{hestop} address premature stops and repetitive continuation in on-policy self-distillation for reasoning with stop/continue supervision and a repetition penalty. Our students train on reference prefixes. We vary whether the teacher can represent a particular end label, hold its conditional distribution over other IDs fixed, and compare downstream NLL without pooling stop IDs.
+
+\paragraph{Choosing which supervision to retain.}
+KD transfers a distribution over alternatives~\cite{hinton}. Decoupled KD separates target confidence from the conditional distribution over other classes~\cite{dkd}. Adaptive explicit knowledge transfer compares teacher and student confidence~\cite{aekt}, while token-level methods vary supervision across predictions~\cite{todi,atkd}. Our probes ask whether to retain the alternatives when the student is more confident than the teacher on the label.
+
+\input{diagnosis}
+\input{protocol}
+\input{results}
+\input{discussion}
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

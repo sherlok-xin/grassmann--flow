@@ -1,0 +1,136 @@
+{
+  "smol": {
+    "task": "smol",
+    "teacher": "594e4909f8261d96b9ebf24110ea0157df33cbdc0b891485fa2e86a085877e3c",
+    "train_manifest": "cc6340ff6193018e4fd056e93eefc1ef262db7e4dd210d42c1f2d077aa178ccb",
+    "fit": {
+      "scalar": 10.875353336323315,
+      "original_loss": 0.18079756200313568,
+      "bias_loss": 0.0030014098156243563,
+      "penalized_loss": 0.0013605182757601142,
+      "grad_max": 6.97982613928616e-08,
+      "iterations": 14,
+      "feature_rms": 156.91200256347656
+    },
+    "row_sha256": "dbe44c699bdc7d64830c0251139ce1e329c4fab0b54e2edc89b76cf2e5f642a1",
+    "smoke": false,
+    "training_docs": 2048,
+    "training_targets": 87947,
+    "source": "a4b5da859cadd7e1648e8d19832ddce4607083b0dff4cc0cc6b39d342f1f181b",
+    "dev": {
+      "original": {
+        "total": 0.6777786286914274,
+        "content": 0.5043395920430197,
+        "end": 7.7926264923375514,
+        "hazard": 0.1854409999269208,
+        "conditional": 0.5043393701577933,
+        "end_top1": 0.0,
+        "avg_early_mass": 2.219853046938885e-07,
+        "documents": 3381,
+        "targets": 142077
+      },
+      "swap": {
+        "total": 1.7445203212764162,
+        "content": 0.5043395920430197,
+        "end": 52.61944088375946,
+        "hazard": 1.2521825201615744,
+        "conditional": 0.5043395466992082,
+        "end_top1": 0.0,
+        "avg_early_mass": 6.075483653051508e-08,
+        "documents": 3381,
+        "targets": 142077
+      },
+      "bias": {
+        "total": 0.4962209630803062,
+        "content": 0.50709677796989,
+        "end": 0.05007129673138415,
+        "hazard": 0.0038833342640410017,
+        "conditional": 0.5043393701910452,
+        "end_top1": 0.9976338361431529,
+        "avg_early_mass": 0.0011997702170893146,
+        "documents": 3381,
+        "targets": 142077
+      },
+      "row": {
+        "total": 0.4944330537441768,
+        "content": 0.5055085457163079,
+        "end": 0.04009219761678926,
+        "hazard": 0.0020954250165129825,
+        "conditional": 0.5043393701041518,
+        "end_top1": 0.9887607216799763,
+        "avg_early_mass": 0.0006561479080696455,
+        "documents": 3381,
+        "targets": 142077
+      }
+    },
+    "hook_max_document_error": 2.86102294921875e-06,
+    "pass_gate": true
+  },
+  "samsum": {
+    "task": "samsum",
+    "teacher": "4d644244e6561b9ceacd343a63bf101c2a23d2ff0b2a36780d7657c8429e15e4",
+    "train_manifest": "7ae1b6ee8c41530dfa866d65c009c6d1f3f3f9bdd83bacf8bee12a900e5297c0",
+    "fit": {
+      "scalar": 9.15512418747312,
+      "original_loss": 0.31412237882614136,
+      "bias_loss": 0.030976280570030212,
+      "penalized_loss": 0.027125854045152664,
+      "grad_max": 4.169996827840805e-07,
+      "iterations": 18,
+      "feature_rms": 173.61444091796875
+    },
+    "row_sha256": "6ad0fa5f5714b52ece23329dc29b517100577914690996adf8bd79ef91a66519",
+    "smoke": false,
+    "training_docs": 2048,
+    "training_targets": 53512,
+    "source": "a4b5da859cadd7e1648e8d19832ddce4607083b0dff4cc0cc6b39d342f1f181b",
+    "dev": {
+      "original": {
+        "total": 1.4466856262726322,
+        "content": 1.1773099587016451,
+        "end": 8.238535111641495,
+        "hazard": 0.31429168809631103,
+        "conditional": 1.1773065019347948,
+        "end_top1": 0.0,
+        "avg_early_mass": 3.458527845913105e-06,
+        "documents": 797,
+        "targets": 20892
+      },
+      "swap": {
+        "total": 2.1424573346981024,
+        "content": 1.1773099587016451,
+        "end": 26.477007548812043,
+        "hazard": 1.0100603370220982,
+        "conditional": 1.1773096827791532,
+        "end_top1": 0.0,
+        "avg_early_mass": 3.254505304829059e-07,
+        "documents": 797,
+        "targets": 20892
+      },
+      "bias": {
+        "total": 1.1661801829765794,
+        "content": 1.1962681929013361,
+        "end": 0.4075621661158697,
+        "hazard": 0.03378624465974861,
+        "conditional": 1.1773065020215543,
+        "end_top1": 0.9648682559598495,
+        "avg_early_mass": 0.012510940764250793,
+        "documents": 797,
+        "targets": 20892
+      },
+      "row": {
+        "total": 1.1620517931329366,
+        "content": 1.1932728499819254,
+        "end": 0.37486592439964994,
+        "hazard": 0.029657854963748044,
+        "conditional": 1.1773065019896685,
+        "end_top1": 0.9297365119196989,
+        "avg_early_mass": 0.009925381838724118,
+        "documents": 797,
+        "targets": 20892
+      }
+    },
+    "hook_max_document_error": 1.6689300537109375e-06,
+    "pass_gate": true
+  }
+}
